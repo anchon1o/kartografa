@@ -380,11 +380,11 @@ const TPL={pnoa:'https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&ve
 const ATT={pnoa:'Ortofoto <a href="https://pnoa.ign.es">PNOA</a> CC-BY scne.es',esri:'Imaxe © Esri',osm:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'};
 const LAY=[['pnoa','l_photo'],['esri','l_world'],['osm','l_map']];
 const tileURL=(s,z,x,y)=>TPL[s].replace('{z}',z).replace('{x}',x).replace('{y}',y);
-const LIM={c:[400,2000],t:[800,4000]}, AVG=21, STEP=2, HW=6.5;
+const LIM={c:[300,3000],t:[500,5000]}, AVG=21, STEP=2, HW=6.5;
 let map=null,baseL=null,lineW,lineR,lineY,grp;
 let ED=Object.assign({wps:[],mode:'c',prof:'car',lay:0},LS.get('kg_last',{}));
 let geom=[],snapped=true,rTok=0,rTimer=null,routing=false,fitNext=false;
-const lapsFor=L=>clamp(Math.round(150/(L/AVG)),2,5);
+const lapsFor=L=>clamp(Math.round(150/(L/AVG)),1,5);
 function initMap(){
   if(map)return true;
   if(!window.L){$('#eInfo').textContent=tr('nomap');return false}
@@ -424,7 +424,7 @@ async function route(){
   const prof=ED.prof==='car'?'routed-car/route/v1/driving':'routed-foot/route/v1/foot';
   const url=`https://routing.openstreetmap.de/${prof}/${p.map(q=>q[1]+','+q[0]).join(';')}?overview=full&geometries=geojson&continue_straight=true`;
   let g;
-  try{const r=await fetch(url);const j=await r.json();g=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);snapped=true}
+  try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(url,{signal:ac.signal});clearTimeout(to);const j=await r.json();g=j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);snapped=true}
   catch(e){g=p;snapped=false}
   if(tok!==rTok)return;
   geom=g;routing=false;drawEd();
@@ -469,7 +469,7 @@ $('#mCopy').onclick=async()=>{const i=$('#mLink');try{await navigator.clipboard.
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
 
 $('#bCreate').onclick=()=>{fitNext=false;openEditor()};
-$('#bDemo').onclick=()=>{ED.wps=[[43.3693,-8.4095],[43.3668,-8.4040],[43.3647,-8.4075],[43.3668,-8.4125]];ED.mode='c';ED.prof='foot';LS.set('kg_last',ED);fitNext=true;openEditor()};
+$('#bDemo').onclick=()=>{ED.wps=[[43.3685,-8.4085],[43.3670,-8.4050],[43.3655,-8.4072],[43.3668,-8.4105]];ED.mode='c';ED.prof='foot';LS.set('kg_last',ED);fitNext=true;openEditor()};
 
 /* ---------- pista ---------- */
 function merc(lat,lon){const n=256*2**19,s=Math.sin(lat*Math.PI/180);return[(lon+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
