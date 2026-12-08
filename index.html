@@ -331,9 +331,10 @@ function rider(c,x,body,helm,s){c.fillStyle=body;c.beginPath();c.ellipse(x-.2,0,
 const IM={};['box','ourizo','poza','cinta','i_cafe','i_ourizo','i_bucina','i_chuvia','sinal','poste','pneus','bandeira'].forEach(n=>{const i=new Image();i.onload=()=>IM[n]=i;i.src='sprites/items/'+n+'.png'});
 function spr(c,n,x,y,w,a){const im=IM[n];if(!im)return false;const h=w*im.height/im.width;c.save();c.translate(x,y);if(a)c.rotate(a);c.drawImage(im,-w/2,-h/2,w,h);c.restore();return true}
 const SPR={};Object.keys(VEH).forEach(v=>{const i=new Image();i.onload=()=>{SPR[v]=i;if($('#garage').classList.contains('on'))paintGarage()};i.src='sprites/'+v+'.png'});
-/* tingue o magenta do sprite coa cor elixida, conservando luces e sombras */
+/* tingue o magenta dun sprite coa cor elixida, conservando luces e sombras */
 const TINT=new Map(),VLEN={patinete:4.2,carro:4.6,vespa:4.5,tractor:5,furgo:5.6,cadeira:3.9};
-function tinted(v,col){const k=v+col;let t=TINT.get(k);if(t)return t;const im=SPR[v];
+const PZ={};['aleiron','parachoques','cesta','roda_normal','roda_gordas','roda_finas'].forEach(n=>{const i=new Image();i.onload=()=>{PZ[n]=i;if($('#garage').classList.contains('on'))paintGarage()};i.src='sprites/pezas/'+n+'.png'});
+function tinted(key,im,col){const k=key+col;let t=TINT.get(k);if(t)return t;
   const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);
   try{const d=x.getImageData(0,0,cv.width,cv.height),p=d.data,n=parseInt(col.slice(1),16),cr=n>>16,cg=n>>8&255,cb=n&255;
     for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];if(p[i+3]<10)continue;
@@ -341,8 +342,19 @@ function tinted(v,col){const k=v+col;let t=TINT.get(k);if(t)return t;const im=SP
         p[i]=cr*k2+(255-cr*k2)*w*.85;p[i+1]=cg*k2+(255-cg*k2)*w*.85;p[i+2]=cb*k2+(255-cb*k2)*w*.85}}
     x.putImageData(d,0,0)}catch(e){}
   TINT.set(k,cv);return cv}
+/* onde van as rodas de cada vehículo (fraccións do largo e do ancho do sprite) */
+const WPOS={patinete:[[-.4,0],[.4,0]],vespa:[[-.38,0],[.4,0]],carro:[[-.36,-.47],[-.36,.47],[.34,-.47],[.34,.47]],tractor:[[-.27,-.47,1.6],[-.27,.47,1.6],[.3,-.36],[.3,.36]],furgo:[[-.3,-.47],[-.3,.47],[.32,-.47],[.32,.47]],cadeira:[]};
+function pz(c,n,x,y,len,col){const im=PZ[n];if(!im)return;const src=col?tinted(n,im,col):im,h=len*im.height/im.width;c.drawImage(src,x-len/2,y-h/2,len,h)}
 function drawVeh(c,v,col,wh,ac){
-  if(SPR[v]){const im=tinted(v,col),w=VLEN[v]||4.5,h=w*im.height/im.width;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(.35,.5,w*.5,h*.48,0,0,7);c.fill();c.drawImage(im,-w/2,-h/2,w,h);return}
+  if(SPR[v]){const im=tinted(v,SPR[v],col),w=VLEN[v]||4.5,h=w*im.height/im.width;
+    c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(.35,.5,w*.5,h*.48,0,0,7);c.fill();
+    const rn='roda_'+(wh||'normal'),rl=(wh==='gordas'?1.25:wh==='finas'?1.1:1.05);
+    for(const q of WPOS[v]||[])pz(c,rn,q[0]*w,q[1]*h,rl*(q[2]||1));
+    if(ac==='aleiron')pz(c,'aleiron',-w/2-.1,0,h*.42,col);
+    c.drawImage(im,-w/2,-h/2,w,h);
+    if(ac==='parachoques')pz(c,'parachoques',w/2+.05,0,h*.38,col);
+    else if(ac==='cesta')pz(c,'cesta',w*.36,0,Math.min(1.4,h*.6));
+    return}
   const wt=wh==='gordas'?.78:wh==='finas'?.32:.52, dk=shade(col,-.35), lt=shade(col,.35);
   c.fillStyle='rgba(0,0,0,.33)';c.beginPath();c.ellipse(.35,.5,2.35,1.4,0,0,7);c.fill();
   if(v==='patinete'){wheel(c,-1.55,0,.75,wt*.8);wheel(c,1.55,0,.75,wt*.8);c.fillStyle='#2b2b33';rr(c,-1.75,-.42,3.3,.84,.3);c.fill();c.strokeStyle='#aab';c.lineWidth=.24;c.beginPath();c.moveTo(1.45,-1);c.lineTo(1.45,1);c.stroke();c.fillStyle=col;rr(c,-1.6,-.3,2.6,.6,.2);c.fill();rider(c,.1,dk,col,.95)}
@@ -357,7 +369,7 @@ function drawVeh(c,v,col,wh,ac){
 }
 function vehPreview(cv,v,col,wh,ac,ang){
   const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);
-  const c=cv.getContext('2d'),s=Math.min(cv.width/6.2,cv.height/3.8);c.setTransform(s,0,0,s,cv.width/2,cv.height/2);c.rotate(ang||0);drawVeh(c,v,col,wh,ac);
+  const c=cv.getContext('2d'),s=Math.min(cv.width/7.6,cv.height/4.6);c.setTransform(s,0,0,s,cv.width/2,cv.height/2);c.rotate(ang||0);drawVeh(c,v,col,wh,ac);
 }
 
 /* ---------- garaxe ---------- */
