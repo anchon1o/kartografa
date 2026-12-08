@@ -66,7 +66,10 @@ button,input{font:inherit}
       <p class="how" data-t="how"></p>
       <div class="mbtns">
         <button class="btn" id="bCreate" data-t="create"></button>
-        <button class="btn w" id="bDemo" data-t="demo"></button>
+        <button class="btn" id="bReto" data-t="reto"></button>
+        <button class="btn w" id="bTracks" data-t="tracks"></button>
+        <button class="btn w" id="bOnline" data-t="online"></button>
+        <button class="btn gh" id="bDemo" data-t="demo"></button>
       </div>
     </div>
     <div class="hero" aria-hidden="true">
@@ -113,7 +116,7 @@ button,input{font:inherit}
 .seg button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:#fff;font-weight:600;cursor:pointer;padding:0 10px}
 .seg button.on{background:var(--y);color:var(--ink)}
 .segs{display:flex;gap:8px;flex-wrap:wrap}.segs .seg{flex:1 1 220px}
-.acts{display:flex;gap:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{min-width:calc(33% - 8px)}
 .acts .btn{flex:1;padding:0 8px;font-size:15px}
 .acts .go{flex:1.6;font-family:Bungee,sans-serif;font-weight:400;font-size:18px}
 .wp{border-radius:50%;background:var(--y);border:3px solid var(--ink);box-shadow:0 2px 6px #0008;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--ink)}
@@ -129,7 +132,7 @@ button,input{font:inherit}
       <button class="ib" id="eLoc" aria-label="Onde estou">◎</button>
       <button class="ib" id="eLayer" aria-label="Capa">▦</button>
     </div>
-    <div class="einfo"><span id="eInfo">—</span><span id="eSt" class="st"></span><span class="ehint" data-t="hint"></span></div>
+    <div class="einfo"><b id="eCur" style="display:block;color:#7ee2b8"></b><span id="eInfo">—</span><span id="eSt" class="st"></span><span class="ehint" data-t="hint"></span></div>
   </div>
   <div class="ebot">
     <div class="segs">
@@ -140,6 +143,7 @@ button,input{font:inherit}
       <button class="btn gh" id="eUndo" data-t="undo"></button>
       <button class="btn gh" id="eClear" data-t="clear"></button>
       <button class="btn w" id="eShare" data-t="share"></button>
+      <button class="btn w" id="eSave" data-t="save"></button>
       <button class="btn go" id="eGo" data-t="race"></button>
     </div>
   </div>
@@ -191,6 +195,25 @@ button,input{font:inherit}
   </div>
   <div class="gfoot"><button class="btn" id="gGo" data-t="go"></button></div>
 </section>
+
+<!-- ===== CIRCUÍTOS, RETO, SALA ===== -->
+<style>
+.pi{display:flex;gap:8px;margin:8px 0}
+.pb{flex:1;text-align:left;border:0;border-radius:14px;background:var(--asf2);color:#fff;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit}
+.pb b{font-size:17px}.pb span{color:var(--y);font-size:14px}.pb small{color:var(--mut);font-size:13px}
+.pdel{border:0;border-radius:14px;background:#e6394640;color:#fff;padding:0 14px;cursor:pointer;font:inherit;font-weight:600}
+.tin{width:100%;height:46px;border-radius:12px;border:0;padding:0 14px;font-size:16px;color:var(--ink)}
+.tin.cd{text-transform:uppercase;font-family:Bungee,sans-serif;letter-spacing:.1em;flex:1}
+.mut{color:var(--mut)}.where{color:var(--y);font-weight:600;margin:4px 0}
+.rtn{font-size:clamp(26px,6vw,36px);margin:4px 0;color:#fff}
+#rtMap{width:100%;height:190px;background:#3b4a2f;border-radius:14px;display:block;margin:12px 0}
+.btn.big{width:100%;font-family:Bungee,sans-serif;font-weight:400;font-size:20px;min-height:56px}
+#lTabs{margin:14px 0}
+</style>
+<section id="lists" class="scr" style="overflow-y:auto"><div class="gwrap"><div class="ghead"><button class="ib" id="lBack" aria-label="Volver">←</button><h2 class="ttl" data-t="tracks"></h2></div>
+  <div class="seg" id="lTabs"><button data-v="new" data-t="latest"></button><button data-v="mine" data-t="mine"></button><button data-v="top" data-t="top"></button></div><div id="lBox"></div></div></section>
+<section id="retoS" class="scr" style="overflow-y:auto"><div class="gwrap"><div class="ghead"><button class="ib" id="rtBack" aria-label="Volver">←</button><h2 class="ttl" data-t="reto"></h2></div><div id="rtBox"></div></div></section>
+<section id="lobby" class="scr" style="overflow-y:auto"><div class="gwrap"><div class="ghead"><button class="ib" id="lbBack" aria-label="Volver">←</button><h2 class="ttl" data-t="online"></h2></div><div id="lbBox"></div></div></section>
 
 <!-- ===== CARREIRA ===== -->
 <style>
@@ -251,14 +274,17 @@ button,input{font:inherit}
 
 <!-- ===== MODAL COMPARTIR ===== -->
 <style>
+#saveM{position:fixed;inset:0;background:#000b;z-index:950;display:none;place-items:center;padding:20px}#saveM.on{display:grid}
 #modal{position:fixed;inset:0;background:#000b;z-index:950;display:none;place-items:center;padding:20px}
 #modal.on{display:grid}
 #modal .rcard p{margin:0 0 12px;color:var(--mut)}
 #mLink{width:100%;height:46px;border-radius:12px;border:0;padding:0 12px;font-size:14px}
 </style>
+<div id="saveM" class="mdl"><div class="rcard"><h3 class="ttl" data-t="saveTitle"></h3><div class="lbl" data-t="trackName"></div><input id="sName" class="tin" maxlength="40"><p class="mut" id="sMsg"></p><div class="rbtns"><button class="btn" id="sOk" data-t="save"></button><button class="btn gh" id="sClose" data-t="close"></button></div></div></div>
 <div id="modal"><div class="rcard"><h3 class="ttl" data-t="share"></h3><p data-t="sharetxt"></p><input id="mLink" readonly><div class="rbtns"><button class="btn" id="mCopy" data-t="copy"></button><button class="btn gh" id="mClose" data-t="close"></button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 {
 /* ---------- utilidades ---------- */
@@ -276,22 +302,22 @@ gl:{sub:"Karts nas rúas que coñeces",how:"Marca unha volta polas rúas do teu 
  v_patinete:"Patinete",v_carro:"Carriño do súper",v_vespa:"Vespa",v_tractor:"Tractor",v_furgo:"Furgoneta",v_cadeira:"Cadeira de oficina",
  s0:"Velocidade",s1:"Aceleración",s2:"Manexo",s3:"Estabilidade",s4:"Peso",
  w_normal:"Normais",w_gordas:"Gordas",w_finas:"Finas",a_none:"Ningún",a_aleiron:"Aleirón",a_parachoques:"Parachoques",a_cesta:"Cesta",
- i_cafe:"Café",i_ourizo:"Ourizo",i_bucina:"Bucina",i_chuvia:"Chuvasco",l_photo:"Foto (España)",l_world:"Foto (mundo)",l_map:"Mapa",gfx:"Gráficos",g_xogo:"Debuxo",g_foto:"Foto real",loadmap:"Cargando o barrio…",nodata:"Sen datos do barrio",cross:"O trazado vai pola mesma rúa dúas veces ou moi pegado a si mesmo: non queda claro por onde ir. Move os puntos marcados en vermello (os cruces en X si valen: fanse ponte)",wrong:"Sentido contrario!",missed:"Saltaches un control! Volve atrás",dur:"Duración",d_breve:"Breve",d_media:"Media",d_longa:"Longa",tip_ideal:"lonxitude ideal",tip_short:"curto: moitas voltas",tip_long:"longo: poucas voltas"},
+ i_cafe:"Café",i_ourizo:"Ourizo",i_bucina:"Bucina",i_chuvia:"Chuvasco",l_photo:"Foto (España)",l_world:"Foto (mundo)",l_map:"Mapa",gfx:"Gráficos",g_xogo:"Debuxo",g_foto:"Foto real",loadmap:"Cargando o barrio…",nodata:"Sen datos do barrio",cross:"O trazado vai pola mesma rúa dúas veces ou moi pegado a si mesmo: non queda claro por onde ir. Move os puntos marcados en vermello (os cruces en X si valen: fanse ponte)",wrong:"Sentido contrario!",missed:"Saltaches un control! Volve atrás",dur:"Duración",d_breve:"Breve",d_media:"Media",d_longa:"Longa",tip_ideal:"lonxitude ideal",tip_short:"curto: moitas voltas",tip_long:"longo: poucas voltas",save:"Gardar",saveTitle:"Gardar circuíto",trackName:"Nome do circuíto",saved:"Gardado! Código {0}",limit:"Xa tes 10 circuítos gardados: borra algún en «Os meus»",err:"Non se puido conectar co servidor",tracks:"Circuítos",latest:"Últimos",mine:"Os meus",top:"Máis xogados",empty:"Aínda non hai nada aquí",plays:"partidas",by:"de",del:"Borrar",sure:"Seguro?",reto:"Reto do día",play:"Xogar",rankToday:"Clasificación de hoxe",noTimes:"Aínda ninguén o fixo hoxe. Sé a primeira persoa!",online:"En liña",onlineTxt:"Crea unha sala e pásalle o código á xente, ou únete cun código.",newRoom:"Crear sala",join:"Unirse",code:"Código da sala",room:"Sala",shareCode:"Pásalle este código a quen queiras",players:"Xogadores",host:"anfitrión",waitHost:"Agardando a que o anfitrión comece…",startBtn:"Comezar carreira",needTrack:"Escolle un circuíto válido (Circuítos ou Editor)",editorTrack:"Circuíto do editor (sen gardar)",vehicle:"Vehículo",leave:"Saír",toRoom:"Á sala",bestTimes:"Mellores tempos",circL:"Circuíto",tramoL:"Tramo",loading:"Cargando…",badCode:"O código ten 4 caracteres",start:"Saída"},
 es:{sub:"Karts en las calles que conoces",how:"Marca una vuelta por las calles de tu barrio, elige vehículo y corre contra tres rivales con objetos. O traza un tramo y bate tu tiempo.",create:"Crear circuito",demo:"Circuito de prueba",credit:"Ortofoto PNOA CC-BY scne.es · Calles © OpenStreetMap",hint:"Toca el mapa para marcar puntos. Toca un punto para quitarlo; arrástralo para moverlo.",circ:"Circuito (vueltas)",tramo:"Tramo (contrarreloj)",road:"Solo carreteras",foot:"Cualquier camino",undo:"Deshacer",clear:"Borrar",share:"Compartir",race:"¡A correr!",search:"Buscar lugar…",laps:"vueltas",perlap:"/vuelta",short:"Muy corto: mínimo {0}",long:"Muy largo: máximo {0}",more:"Añade más puntos",ok:"Listo para correr",straight:"Sin servicio de rutas: van líneas rectas",routing:"Calculando ruta…",garage:"Garaje",wheels:"Ruedas",acc:"Accesorio",color:"Color",name:"Tu nombre",go:"¡A la salida!",gogo:"¡YA!",lap:"Vuelta",best:"Mejor",finish:"¡Meta!",results:"Clasificación",again:"Otra vez",editor:"Editor",copy:"Copiar",copied:"¡Copiado!",sharetxt:"Envía este enlace para que otras personas corran en tu circuito:",close:"Cerrar",tow:"La grúa te devuelve a la pista",you:"Tú",newbest:"¡Nuevo récord!",nomap:"No se pudo cargar el mapa. ¿Tienes conexión?",rainHit:"¡Chaparrón! La carretera resbala",honk:"¡Bocinazo!",ttrial:"Contrarreloj: tienes 3 cafés",ghost:"fantasma",
  v_patinete:"Patinete",v_carro:"Carrito del súper",v_vespa:"Vespa",v_tractor:"Tractor",v_furgo:"Furgoneta",v_cadeira:"Silla de oficina",
  s0:"Velocidad",s1:"Aceleración",s2:"Manejo",s3:"Estabilidad",s4:"Peso",
  w_normal:"Normales",w_gordas:"Gordas",w_finas:"Finas",a_none:"Ninguno",a_aleiron:"Alerón",a_parachoques:"Parachoques",a_cesta:"Cesta",
- i_cafe:"Café",i_ourizo:"Erizo",i_bucina:"Bocina",i_chuvia:"Chaparrón",l_photo:"Foto (España)",l_world:"Foto (mundo)",l_map:"Mapa",gfx:"Gráficos",g_xogo:"Dibujo",g_foto:"Foto real",loadmap:"Cargando el barrio…",nodata:"Sin datos del barrio",cross:"El trazado pasa dos veces por la misma calle o va muy pegado a sí mismo: no queda claro por dónde ir. Mueve los puntos marcados en rojo (los cruces en X sí valen: se hacen puente)",wrong:"¡Sentido contrario!",missed:"¡Te has saltado un control! Vuelve atrás",dur:"Duración",d_breve:"Breve",d_media:"Media",d_longa:"Larga",tip_ideal:"longitud ideal",tip_short:"corto: muchas vueltas",tip_long:"largo: pocas vueltas"},
+ i_cafe:"Café",i_ourizo:"Erizo",i_bucina:"Bocina",i_chuvia:"Chaparrón",l_photo:"Foto (España)",l_world:"Foto (mundo)",l_map:"Mapa",gfx:"Gráficos",g_xogo:"Dibujo",g_foto:"Foto real",loadmap:"Cargando el barrio…",nodata:"Sin datos del barrio",cross:"El trazado pasa dos veces por la misma calle o va muy pegado a sí mismo: no queda claro por dónde ir. Mueve los puntos marcados en rojo (los cruces en X sí valen: se hacen puente)",wrong:"¡Sentido contrario!",missed:"¡Te has saltado un control! Vuelve atrás",dur:"Duración",d_breve:"Breve",d_media:"Media",d_longa:"Larga",tip_ideal:"longitud ideal",tip_short:"corto: muchas vueltas",tip_long:"largo: pocas vueltas",save:"Guardar",saveTitle:"Guardar circuito",trackName:"Nombre del circuito",saved:"¡Guardado! Código {0}",limit:"Ya tienes 10 circuitos guardados: borra alguno en «Los míos»",err:"No se pudo conectar con el servidor",tracks:"Circuitos",latest:"Últimos",mine:"Los míos",top:"Más jugados",empty:"Todavía no hay nada aquí",plays:"partidas",by:"de",del:"Borrar",sure:"¿Seguro?",reto:"Reto del día",play:"Jugar",rankToday:"Clasificación de hoy",noTimes:"Todavía nadie lo ha hecho hoy. ¡Sé la primera persona!",online:"En línea",onlineTxt:"Crea una sala y pasa el código a la gente, o únete con un código.",newRoom:"Crear sala",join:"Unirse",code:"Código de la sala",room:"Sala",shareCode:"Pasa este código a quien quieras",players:"Jugadores",host:"anfitrión",waitHost:"Esperando a que el anfitrión empiece…",startBtn:"Empezar carrera",needTrack:"Elige un circuito válido (Circuitos o Editor)",editorTrack:"Circuito del editor (sin guardar)",vehicle:"Vehículo",leave:"Salir",toRoom:"A la sala",bestTimes:"Mejores tiempos",circL:"Circuito",tramoL:"Tramo",loading:"Cargando…",badCode:"El código tiene 4 caracteres",start:"Salida"},
 ca:{sub:"Karts pels carrers que coneixes",how:"Marca una volta pels carrers del teu barri, tria vehicle i corre contra tres rivals amb objectes. O traça un tram i bat el teu temps.",create:"Crear circuit",demo:"Circuit de prova",credit:"Ortofoto PNOA CC-BY scne.es · Carrers © OpenStreetMap",hint:"Toca el mapa per marcar punts. Toca un punt per treure'l; arrossega'l per moure'l.",circ:"Circuit (voltes)",tramo:"Tram (contrarellotge)",road:"Només carreteres",foot:"Qualsevol camí",undo:"Desfés",clear:"Esborra",share:"Comparteix",race:"A córrer!",search:"Cerca un lloc…",laps:"voltes",perlap:"/volta",short:"Massa curt: mínim {0}",long:"Massa llarg: màxim {0}",more:"Afegeix més punts",ok:"A punt per córrer",straight:"Sense servei de rutes: línies rectes",routing:"Calculant ruta…",garage:"Garatge",wheels:"Rodes",acc:"Accessori",color:"Color",name:"El teu nom",go:"A la sortida!",gogo:"JA!",lap:"Volta",best:"Millor",finish:"Meta!",results:"Classificació",again:"Un altre cop",editor:"Editor",copy:"Copia",copied:"Copiat!",sharetxt:"Envia aquest enllaç perquè altres persones corrin al teu circuit:",close:"Tanca",tow:"La grua et torna a la pista",you:"Tu",newbest:"Nou rècord!",nomap:"No s'ha pogut carregar el mapa. Tens connexió?",rainHit:"Xàfec! La carretera rellisca",honk:"Botzinada!",ttrial:"Contrarellotge: tens 3 cafès",ghost:"fantasma",
  v_patinete:"Patinet",v_carro:"Carretó del súper",v_vespa:"Vespa",v_tractor:"Tractor",v_furgo:"Furgoneta",v_cadeira:"Cadira d'oficina",
  s0:"Velocitat",s1:"Acceleració",s2:"Maneig",s3:"Estabilitat",s4:"Pes",
  w_normal:"Normals",w_gordas:"Grosses",w_finas:"Fines",a_none:"Cap",a_aleiron:"Aleró",a_parachoques:"Para-xocs",a_cesta:"Cistella",
- i_cafe:"Cafè",i_ourizo:"Eriçó",i_bucina:"Botzina",i_chuvia:"Xàfec",l_photo:"Foto (Espanya)",l_world:"Foto (món)",l_map:"Mapa",gfx:"Gràfics",g_xogo:"Dibuix",g_foto:"Foto real",loadmap:"Carregant el barri…",nodata:"Sense dades del barri",cross:"El traçat passa dues vegades pel mateix carrer o va molt enganxat a si mateix: no queda clar per on anar. Mou els punts marcats en vermell (els encreuaments en X sí que valen: es fan pont)",wrong:"Sentit contrari!",missed:"T'has saltat un control! Torna enrere",dur:"Durada",d_breve:"Breu",d_media:"Mitjana",d_longa:"Llarga",tip_ideal:"longitud ideal",tip_short:"curt: moltes voltes",tip_long:"llarg: poques voltes"},
+ i_cafe:"Cafè",i_ourizo:"Eriçó",i_bucina:"Botzina",i_chuvia:"Xàfec",l_photo:"Foto (Espanya)",l_world:"Foto (món)",l_map:"Mapa",gfx:"Gràfics",g_xogo:"Dibuix",g_foto:"Foto real",loadmap:"Carregant el barri…",nodata:"Sense dades del barri",cross:"El traçat passa dues vegades pel mateix carrer o va molt enganxat a si mateix: no queda clar per on anar. Mou els punts marcats en vermell (els encreuaments en X sí que valen: es fan pont)",wrong:"Sentit contrari!",missed:"T'has saltat un control! Torna enrere",dur:"Durada",d_breve:"Breu",d_media:"Mitjana",d_longa:"Llarga",tip_ideal:"longitud ideal",tip_short:"curt: moltes voltes",tip_long:"llarg: poques voltes",save:"Desa",saveTitle:"Desa el circuit",trackName:"Nom del circuit",saved:"Desat! Codi {0}",limit:"Ja tens 10 circuits desats: esborra'n algun a «Els meus»",err:"No s'ha pogut connectar amb el servidor",tracks:"Circuits",latest:"Últims",mine:"Els meus",top:"Més jugats",empty:"Encara no hi ha res aquí",plays:"partides",by:"de",del:"Esborra",sure:"Segur?",reto:"Repte del dia",play:"Juga",rankToday:"Classificació d'avui",noTimes:"Encara no ho ha fet ningú avui. Sigues la primera persona!",online:"En línia",onlineTxt:"Crea una sala i passa el codi a la gent, o uneix-t'hi amb un codi.",newRoom:"Crea una sala",join:"Uneix-t'hi",code:"Codi de la sala",room:"Sala",shareCode:"Passa aquest codi a qui vulguis",players:"Jugadors",host:"amfitrió",waitHost:"Esperant que l'amfitrió comenci…",startBtn:"Comença la cursa",needTrack:"Tria un circuit vàlid (Circuits o Editor)",editorTrack:"Circuit de l'editor (sense desar)",vehicle:"Vehicle",leave:"Surt",toRoom:"A la sala",bestTimes:"Millors temps",circL:"Circuit",tramoL:"Tram",loading:"Carregant…",badCode:"El codi té 4 caràcters",start:"Sortida"},
 eu:{sub:"Kartak ezagutzen dituzun kaleetan",how:"Markatu itzuli bat zure auzoko kaleetatik, aukeratu ibilgailua eta lehiatu hiru arerioren aurka objektuekin. Edo marraztu tarte bat eta gainditu zure denbora.",create:"Zirkuitua sortu",demo:"Proba-zirkuitua",credit:"Ortoargazkia PNOA CC-BY scne.es · Kaleak © OpenStreetMap",hint:"Ukitu mapa puntuak markatzeko. Ukitu puntu bat kentzeko; arrastatu mugitzeko.",circ:"Zirkuitua (itzuliak)",tramo:"Tartea (erlojupekoa)",road:"Errepideak soilik",foot:"Edozein bide",undo:"Desegin",clear:"Ezabatu",share:"Partekatu",race:"Lasterka!",search:"Bilatu lekua…",laps:"itzuli",perlap:"/itzuli",short:"Laburregia: gutxienez {0}",long:"Luzeegia: gehienez {0}",more:"Gehitu puntu gehiago",ok:"Lasterketarako prest",straight:"Ibilbide-zerbitzurik ez: lerro zuzenak",routing:"Ibilbidea kalkulatzen…",garage:"Garajea",wheels:"Gurpilak",acc:"Osagarria",color:"Kolorea",name:"Zure izena",go:"Irteerara!",gogo:"AURRERA!",lap:"Itzulia",best:"Onena",finish:"Helmuga!",results:"Sailkapena",again:"Berriro",editor:"Editorea",copy:"Kopiatu",copied:"Kopiatuta!",sharetxt:"Bidali esteka hau besteek zure zirkuituan lasterka egin dezaten:",close:"Itxi",tow:"Garabiak pistara itzultzen zaitu",you:"Zu",newbest:"Errekor berria!",nomap:"Ezin izan da mapa kargatu. Konexiorik al duzu?",rainHit:"Zaparrada! Errepidea irristakorra da",honk:"Klaxon hotsa!",ttrial:"Erlojupekoa: 3 kafe dituzu",ghost:"mamua",
  v_patinete:"Patinetea",v_carro:"Supermerkatuko orga",v_vespa:"Vespa",v_tractor:"Traktorea",v_furgo:"Furgoneta",v_cadeira:"Bulegoko aulkia",
  s0:"Abiadura",s1:"Azelerazioa",s2:"Gidatzea",s3:"Egonkortasuna",s4:"Pisua",
  w_normal:"Arruntak",w_gordas:"Lodiak",w_finas:"Meheak",a_none:"Bat ere ez",a_aleiron:"Alerona",a_parachoques:"Talka-babesa",a_cesta:"Saskia",
- i_cafe:"Kafea",i_ourizo:"Morkotsa",i_bucina:"Klaxona",i_chuvia:"Zaparrada",l_photo:"Argazkia (Espainia)",l_world:"Argazkia (mundua)",l_map:"Mapa",gfx:"Grafikoak",g_xogo:"Marrazkia",g_foto:"Benetako argazkia",loadmap:"Auzoa kargatzen…",nodata:"Auzoko daturik ez",cross:"Trazatuak kale beretik bi aldiz pasatzen da edo bere buruari oso itsatsita doa: ez dago argi nondik joan. Mugitu gorriz markatutako puntuak (X gurutzeak bai: zubi bihurtzen dira)",wrong:"Kontrako noranzkoan!",missed:"Kontrol bat saltatu duzu! Itzuli atzera",dur:"Iraupena",d_breve:"Laburra",d_media:"Ertaina",d_longa:"Luzea",tip_ideal:"luzera egokia",tip_short:"laburra: itzuli asko",tip_long:"luzea: itzuli gutxi"}
+ i_cafe:"Kafea",i_ourizo:"Morkotsa",i_bucina:"Klaxona",i_chuvia:"Zaparrada",l_photo:"Argazkia (Espainia)",l_world:"Argazkia (mundua)",l_map:"Mapa",gfx:"Grafikoak",g_xogo:"Marrazkia",g_foto:"Benetako argazkia",loadmap:"Auzoa kargatzen…",nodata:"Auzoko daturik ez",cross:"Trazatuak kale beretik bi aldiz pasatzen da edo bere buruari oso itsatsita doa: ez dago argi nondik joan. Mugitu gorriz markatutako puntuak (X gurutzeak bai: zubi bihurtzen dira)",wrong:"Kontrako noranzkoan!",missed:"Kontrol bat saltatu duzu! Itzuli atzera",dur:"Iraupena",d_breve:"Laburra",d_media:"Ertaina",d_longa:"Luzea",tip_ideal:"luzera egokia",tip_short:"laburra: itzuli asko",tip_long:"luzea: itzuli gutxi",save:"Gorde",saveTitle:"Zirkuitua gorde",trackName:"Zirkuituaren izena",saved:"Gordeta! Kodea {0}",limit:"Dagoeneko 10 zirkuitu dituzu gordeta: ezabatu bat «Nireak» atalean",err:"Ezin izan da zerbitzariarekin konektatu",tracks:"Zirkuituak",latest:"Azkenak",mine:"Nireak",top:"Jokatuenak",empty:"Oraindik ez dago ezer hemen",plays:"partida",by:"egilea:",del:"Ezabatu",sure:"Ziur?",reto:"Eguneko erronka",play:"Jokatu",rankToday:"Gaurko sailkapena",noTimes:"Gaur oraindik inork ez du egin. Izan zaitez lehena!",online:"Sarean",onlineTxt:"Sortu gela bat eta eman kodea besteei, edo sartu kode batekin.",newRoom:"Gela sortu",join:"Sartu",code:"Gelaren kodea",room:"Gela",shareCode:"Eman kode hau nahi duzunari",players:"Jokalariak",host:"antolatzailea",waitHost:"Antolatzaileak hasi arte zain…",startBtn:"Lasterketa hasi",needTrack:"Aukeratu baliozko zirkuitu bat (Zirkuituak edo Editorea)",editorTrack:"Editoreko zirkuitua (gorde gabe)",vehicle:"Ibilgailua",leave:"Irten",toRoom:"Gelara",bestTimes:"Denbora onenak",circL:"Zirkuitua",tramoL:"Tartea",loading:"Kargatzen…",badCode:"Kodeak 4 karaktere ditu",start:"Irteera"}
 };
 const FLAG={
 gl:'<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#fff"/><path d="M0 0L30 20" stroke="#0099cc" stroke-width="5"/></svg>',
@@ -320,6 +346,7 @@ const AC={none:[0,0,0,0,0],aleiron:[0,-1,1,0,0],parachoques:[0,0,-1,0,1],cesta:[
 const COLS=['#e63946','#ffd23f','#2a9d8f','#3a86ff','#ff7b00','#9b5de5','#f15bb5','#f1faee'];
 const stats=(v,w,a)=>VEH[v].map((s,i)=>clamp(s+WH[w][i]+AC[a][i],1,6));
 const phys=s=>({vmax:18+s[0]*2.8,acc:5+s[1]*2.4,turn:1.7+s[2]*.38,grip:2+s[3]*1.4,mass:.7+s[4]*.5});
+let CUR=null,RETO=false;
 let CFG=Object.assign({veh:'patinete',wh:'normal',ac:'none',col:'#e63946',name:'',gfx:'xogo',dur:'media'},LS.get('kg_cfg',{}));
 if(!VEH[CFG.veh])CFG.veh='patinete';CFG.gfx='foto';
 
@@ -399,9 +426,9 @@ $('#cAc').onclick=e=>{const b=e.target.closest('[data-v]');if(b){CFG.ac=b.datase
 $('#cDur').onclick=e=>{const b=e.target.closest('[data-v]');if(b){CFG.dur=b.dataset.v;saveCfg()}};
 $('#cCol').onclick=e=>{const b=e.target.closest('[data-v]');if(b){CFG.col=b.dataset.v;saveCfg()}};
 $('#gName').oninput=e=>{CFG.name=e.target.value.trim();LS.set('kg_cfg',CFG)};
-$('#gBack').onclick=()=>openEditor();
-$('#gGo').onclick=()=>startRace();
-function openGarage(){show('garage');buildGarage();requestAnimationFrame(paintGarage)}
+$('#gBack').onclick=()=>{if(afterGarage){const f=afterGarage;afterGarage=null;f()}else openEditor()};
+$('#gGo').onclick=()=>{if(afterGarage){const f=afterGarage;afterGarage=null;f()}else startRace()};
+function openGarage(ret){afterGarage=ret||null;$('#gGo').textContent=tr(ret?'toRoom':'go');show('garage');buildGarage();requestAnimationFrame(paintGarage)}
 
 /* ---------- polilíña codificada (para compartir) ---------- */
 function encP(pts){let o='',pl=0,pn=0;const e=v=>{v=v<0?~(v<<1):v<<1;let s='';while(v>=32){s+=String.fromCharCode((32|(v&31))+63);v>>=5}return s+String.fromCharCode(v+63)};for(const p of pts){const a=Math.round(p[0]*1e5),b=Math.round(p[1]*1e5);o+=e(a-pl)+e(b-pn);pl=a;pn=b}return o}
@@ -448,7 +475,7 @@ function drawEd(){
   updInfo();
 }
 function segs(){$$('#sMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===ED.mode));$$('#sProf button').forEach(b=>b.classList.toggle('on',b.dataset.v===ED.prof))}
-function changed(){LS.set('kg_last',ED);clearTimeout(rTimer);routing=true;updInfo();drawEd();rTimer=setTimeout(route,350)}
+function changed(){CUR=null;RETO=false;showCur();LS.set('kg_last',ED);clearTimeout(rTimer);routing=true;updInfo();drawEd();rTimer=setTimeout(route,350)}
 async function route(){
   const tok=++rTok;const p=ED.wps.slice();
   const need=ED.mode==='c'?3:2;
@@ -494,7 +521,7 @@ function updInfo(){
   valid=ok;$('#eGo').disabled=!ok;$('#eShare').disabled=!ok;
 }
 function openEditor(){
-  show('editor');
+  show('editor');$('#eGo').textContent=tr(NET?'toRoom':'race');showCur();
   if(!initMap())return;
   segs();setTimeout(()=>{map.invalidateSize();if(geom.length<2&&ED.wps.length){fitNext=true}route()},60);
 }
@@ -502,21 +529,22 @@ $('#sMode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ED.mode=b.dat
 $('#sProf').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ED.prof=b.dataset.v;segs();changed()}};
 $('#eUndo').onclick=()=>{ED.wps.pop();changed()};
 $('#eClear').onclick=()=>{ED.wps=[];changed()};
-$('#eBack').onclick=()=>show('menu');
+$('#eBack').onclick=()=>NET?openOnline():show('menu');
 $('#eLayer').onclick=()=>{ED.lay=(ED.lay+1)%LAY.length;LS.set('kg_last',ED);setLayer();toastEd(tr(LAY[ED.lay][1]))};
 $('#eLoc').onclick=()=>{if(map)map.locate({setView:true,maxZoom:17})};
 $('#eSearch').onkeydown=async e=>{if(e.key!=='Enter'||!map)return;const q=e.target.value.trim();if(!q)return;e.target.blur();
   try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));const j=await r.json();if(j[0])map.setView([+j[0].lat,+j[0].lon],17)}catch(err){}};
-$('#eGo').onclick=()=>{if(valid)openGarage()};
+$('#eGo').onclick=()=>{if(NET){openOnline();return}if(valid)openGarage()};
 function toastEd(t){$('#eSt').textContent=' · '+t}
 const code=()=>ED.mode+(ED.prof==='car'?'r':'p')+encP(ED.wps);
 $('#eShare').onclick=()=>shareModal();
-function shareModal(){$('#mLink').value=location.href.split('#')[0]+'#pista='+encodeURIComponent(code());$('#mCopy').textContent=tr('copy');$('#modal').classList.add('on')}
+function shareModal(){$('#mLink').value=location.href.split('#')[0]+(CUR?'#p='+CUR.id:'#pista='+encodeURIComponent(code()));$('#mCopy').textContent=tr('copy');$('#modal').classList.add('on')}
 $('#mCopy').onclick=async()=>{const i=$('#mLink');try{await navigator.clipboard.writeText(i.value)}catch(e){i.select();try{document.execCommand('copy')}catch(_){}}$('#mCopy').textContent=tr('copied')};
 $('#mClose').onclick=()=>$('#modal').classList.remove('on');
 
-$('#bCreate').onclick=()=>{fitNext=false;openEditor()};
-$('#bDemo').onclick=()=>{ED.wps=[[43.3685,-8.4085],[43.3670,-8.4050],[43.3655,-8.4072],[43.3668,-8.4105]];ED.mode='c';ED.prof='foot';LS.set('kg_last',ED);fitNext=true;openEditor()};
+$('#bReto').onclick=()=>openReto();$('#bTracks').onclick=()=>openLists();$('#bOnline').onclick=()=>openOnline();
+$('#bCreate').onclick=()=>{CUR=null;RETO=false;fitNext=false;openEditor()};
+$('#bDemo').onclick=()=>{CUR=null;RETO=false;ED.wps=[[43.3685,-8.4085],[43.3670,-8.4050],[43.3655,-8.4072],[43.3668,-8.4105]];ED.mode='c';ED.prof='foot';LS.set('kg_last',ED);fitNext=true;openEditor()};
 
 /* ---------- pista ---------- */
 function merc(lat,lon){const n=256*2**19,s=Math.sin(lat*Math.PI/180);return[(lon+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
@@ -717,26 +745,28 @@ const groundPat=(()=>{const c=document.createElement('canvas');c.width=c.height=
 let gp=null;
 function mkKart(veh,wh,ac,col,name,isP){return{veh,wh,ac,col,name,isP,ph:phys(stats(veh,wh,ac)),x:0,y:0,a:0,vx:0,vy:0,sp:0,drift:0,idx:0,lastS:0,prog:0,fin:false,finT:0,item:null,n:0,roll:0,boost:0,spin:0,slip:0,stun:0,tow:0,off:false,out:false,cpN:0,ai:{off:0,toff:0,tm:0,mul:1}}}
 let raceTok=0;
-async function startRace(){
-  if(!valid||geom.length<2)return;
+async function startRace(opts){
+  const on=opts&&opts.online;
+  if(!on&&(!valid||geom.length<2))return;
   stopRace();const tok=++raceTok;
   tsrc=LAY[ED.lay][0]==='esri'?'esri':'pnoa';
   T=buildTrack(geom,ED.mode==='c');
-  const tramo=ED.mode==='t';
+  const tramo=ED.mode==='t',dur=on?on.dur:(RETO?'media':CFG.dur);
   karts=[];player=mkKart(CFG.veh,CFG.wh,CFG.ac,CFG.col,CFG.name||tr('you'),true);
   const grid=[];
-  if(!tramo){const vs=Object.keys(VEH).filter(v=>v!==CFG.veh).sort(()=>Math.random()-.5),ns=BOTN.slice().sort(()=>Math.random()-.5),cs=COLS.filter(c=>c!==CFG.col).sort(()=>Math.random()-.5),ws=Object.keys(WH),as=Object.keys(AC);
+  if(on){for(const uid of on.order){if(uid===UID){grid.push(player);continue}const p=(NET&&NET.players.find(q=>q.uid===uid))||{};const k=mkKart(VEH[p.veh]?p.veh:'patinete',WH[p.wh]?p.wh:'normal',AC[p.ac]?p.ac:'none',/^#[0-9a-f]{6}$/i.test(p.col||'')?p.col:'#888888',String(p.name||'?').slice(0,14),false);k.isR=true;k.uid=uid;grid.push(k)}if(!grid.includes(player))grid.push(player)}
+  else if(!tramo){const vs=Object.keys(VEH).filter(v=>v!==CFG.veh).sort(()=>Math.random()-.5),ns=BOTN.slice().sort(()=>Math.random()-.5),cs=COLS.filter(c=>c!==CFG.col).sort(()=>Math.random()-.5),ws=Object.keys(WH),as=Object.keys(AC);
     for(let i=0;i<3;i++){const b=mkKart(vs[i],ws[(Math.random()*3)|0],as[(Math.random()*4)|0],cs[i],ns[i],false);b.ai.mul=.9;grid.push(b)}}
-  grid.push(player);karts=grid;
+  if(!on)grid.push(player);karts=grid;
   karts.forEach((k,j)=>{
-    let idx;if(T.closed)idx=ia(0,-Math.round((7+j*5.5)/STEP));else idx=Math.round(4/STEP);
-    const a=T.A[idx],lat=tramo?0:(j%2?3:-3);k.idx=idx;k.a=a;k.x=T.X[idx]-Math.sin(a)*lat;k.y=T.Y[idx]+Math.cos(a)*lat;
+    let idx;if(T.closed)idx=ia(0,-Math.round((7+j*5.5)/STEP));else idx=Math.round((4+(on?(grid.length-1-j)*5.5:0))/STEP);
+    const a=T.A[idx],lat=tramo&&!on?0:(j%2?3:-3);k.idx=idx;k.a=a;k.x=T.X[idx]-Math.sin(a)*lat;k.y=T.Y[idx]+Math.cos(a)*lat;
     k.lastS=idx*STEP;k.prog=T.closed?k.lastS-T.L:k.lastS;k.ai.off=lat});
   const boxes=[];
   if(!tramo)for(let s=60;s<T.L-25;s+=110){const i=Math.round(s/STEP),a=T.A[i];for(const o of[-4,0,4])boxes.push({x:T.X[i]-Math.sin(a)*o,y:T.Y[i]+Math.cos(a)*o,t:0})}
   else{player.item='cafe';player.n=3}
   const key='kg_best_'+code();
-  G={needCp:tramo?T.cp.length:lapsFor(T.L,CFG.dur)*T.cp.length+1,cpFlash:0,t:-3.5,laps:tramo?1:lapsFor(T.L,CFG.dur),tramo,boxes,haz:[],fx:[],skid:[],rec:[],recT:0,best:LS.get(key,null),key,last:0,finAt:null,resShown:false,cam:{x:player.x,y:player.y},order:karts.slice(),toastT:0};
+  G={online:!!on,netT:0,needCp:tramo?T.cp.length:lapsFor(T.L,dur)*T.cp.length+1,cpFlash:0,t:on?Math.max(-8,-(on.at-Date.now())/1000):-3.5,laps:tramo?1:lapsFor(T.L,dur),tramo,boxes,haz:[],fx:[],skid:[],rec:[],recT:0,best:LS.get(key,null),key,last:0,finAt:null,resShown:false,cam:{x:player.x,y:player.y},order:karts.slice(),toastT:0};
   /* precarga baixa resolución (z17) da zona */
   const [x0,y0,x1,y1]=T.bb,m=100;
   for(let tx=Math.floor(((x0-m)/T.mpp+T.ox)/1024);tx<=Math.floor(((x1+m)/T.mpp+T.ox)/1024);tx++)
@@ -745,6 +775,7 @@ async function startRace(){
   show('race');rs();gp=cx2.createPattern(groundPat,'repeat');
   AR=null;
   if(tramo)toast(tr('ttrial'),2.2);
+  if(CUR&&!on){const sb=SB();if(sb)sb.rpc('kg_xogada',{p_id:CUR.id}).then(()=>{},()=>{})}
   G.raf=requestAnimationFrame(frame);
 }
 function stopRace(){raceTok++;if(G&&G.raf)cancelAnimationFrame(G.raf);G=null;for(const k in inp)inp[k]=0}
@@ -763,9 +794,9 @@ function giveItem(k){
 function useItem(k){
   if(!k.item||k.roll>0)return;const it=k.item;k.n--;if(k.n<=0)k.item=null;
   if(it==='cafe'){k.boost=1.5}
-  else if(it==='ourizo'){G.haz.push({x:k.x-Math.cos(k.a)*3.8,y:k.y-Math.sin(k.a)*3.8,arm:.35,life:40})}
-  else if(it==='bucina'){G.fx.push({x:k.x,y:k.y,t:0});for(const o of karts)if(o!==k&&Math.hypot(o.x-k.x,o.y-k.y)<20){o.stun=1;o.vx*=.55;o.vy*=.55;if(o.isP)toast(tr('honk'))}}
-  else if(it==='chuvia'){for(const o of karts)if(o!==k)o.slip=3.5;if(!k.isP)toast(tr('rainHit'))}
+  else if(it==='ourizo'){const h={x:k.x-Math.cos(k.a)*3.8,y:k.y-Math.sin(k.a)*3.8,arm:.35,life:40};G.haz.push(h);if(k.isP)netSend('ev',{k:'o',x:+h.x.toFixed(2),y:+h.y.toFixed(2)})}
+  else if(it==='bucina'){G.fx.push({x:k.x,y:k.y,t:0});if(k.isP)netSend('ev',{k:'b',x:+k.x.toFixed(2),y:+k.y.toFixed(2)});for(const o of karts)if(o!==k&&Math.hypot(o.x-k.x,o.y-k.y)<20){o.stun=1;o.vx*=.55;o.vy*=.55;if(o.isP)toast(tr('honk'))}}
+  else if(it==='chuvia'){for(const o of karts)if(o!==k)o.slip=3.5;if(k.isP)netSend('ev',{k:'c'});if(!k.isP)toast(tr('rainHit'))}
 }
 function aiCtl(k,dt){
   const a=k.ai;a.tm-=dt;if(a.tm<0){a.tm=1.5+Math.random()*2;a.toff=(Math.random()*2-1)*HW*.5}
@@ -784,6 +815,7 @@ function step(dt){
   G.t+=dt;if(G.toastT>0){G.toastT-=dt;if(G.toastT<=0)$('#toast').classList.remove('on')}
   if(G.t<0)return;
   for(const k of karts){
+    if(k.isR){netKart(k,dt);continue}
     let c;
     if(k.isP&&!k.fin){c={s:inp.r-inp.l,g:inp.g,b:inp.b,use:inpE.i};inpE.i=0}else c=aiCtl(k,dt);
     if(k.roll>0)k.roll-=dt;
@@ -829,19 +861,22 @@ function step(dt){
   }
   /* choques entre vehículos */
   for(let i=0;i<karts.length;i++)for(let j=i+1;j<karts.length;j++){
-    const a=karts[i],b=karts[j];if(T.brg[a.idx]!==T.brg[b.idx])continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),R=3.8;
+    const a=karts[i],b=karts[j];if(T.brg[a.idx]!==T.brg[b.idx]||(a.isR&&b.isR))continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),R=3.8;
     if(d<R&&d>.01){const nx=dx/d,ny=dy/d,ov=R-d,ma=a.ph.mass,mb=b.ph.mass,im=1/ma+1/mb;
-      a.x-=nx*ov/ma/im;a.y-=ny*ov/ma/im;b.x+=nx*ov/mb/im;b.y+=ny*ov/mb/im;
-      const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const J=-1.5*rv/im;a.vx-=J*nx/ma;a.vy-=J*ny/ma;b.vx+=J*nx/mb;b.vy+=J*ny/mb}}}
+      const fa=a.isR?0:b.isR?im*ma:1,fb=b.isR?0:a.isR?im*mb:1;
+      a.x-=nx*ov/ma/im*fa;a.y-=ny*ov/ma/im*fa;b.x+=nx*ov/mb/im*fb;b.y+=ny*ov/mb/im*fb;
+      const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const J=-1.5*rv/im;if(!a.isR){a.vx-=J*nx/ma;a.vy-=J*ny/ma}if(!b.isR){b.vx+=J*nx/mb;b.vy+=J*ny/mb}}}}
   /* caixas */
-  for(const b of G.boxes){if(b.t>0){b.t-=dt;continue}for(const k of karts)if(Math.hypot(k.x-b.x,k.y-b.y)<2.8){b.t=3;if(!k.item)giveItem(k);break}}
+  for(const b of G.boxes){if(b.t>0){b.t-=dt;continue}for(const k of karts)if(!k.isR&&Math.hypot(k.x-b.x,k.y-b.y)<2.8){b.t=3;if(!k.item)giveItem(k);break}}
   /* ourizos */
   for(let h=G.haz.length-1;h>=0;h--){const z=G.haz[h];z.arm-=dt;z.life-=dt;if(z.life<0){G.haz.splice(h,1);continue}if(z.arm>0)continue;
-    for(const k of karts)if(Math.hypot(k.x-z.x,k.y-z.y)<2.3){k.spin=1.25-k.ph.mass*.12;k.vx*=.35;k.vy*=.35;G.haz.splice(h,1);break}}
+    for(const k of karts)if(!k.isR&&Math.hypot(k.x-z.x,k.y-z.y)<2.3){k.spin=1.25-k.ph.mass*.12;k.vx*=.35;k.vy*=.35;G.haz.splice(h,1);break}}
   for(const f of G.fx)f.t+=dt;G.fx=G.fx.filter(f=>f.t<.6);
   if(G.skid.length>500)G.skid.splice(0,G.skid.length-500);
   G.order=karts.slice().sort((a,b)=>(b.fin-a.fin)||(a.fin?a.finT-b.finT:b.prog-a.prog));
   if(G.tramo&&!player.fin){G.recT+=dt;if(G.recT>=.1){G.recT-=.1;G.rec.push([+player.x.toFixed(1),+player.y.toFixed(1),+player.a.toFixed(2)])}}
+  if(G.online){G.netT+=dt;if(G.netT>=.1){G.netT=0;const p=player;netSend('st',{u:UID,x:+p.x.toFixed(2),y:+p.y.toFixed(2),a:+p.a.toFixed(3),vx:+p.vx.toFixed(2),vy:+p.vy.toFixed(2),p:Math.round(p.prog),c:p.cpN,f:p.fin,ft:p.finT,b:p.boost>0})}
+    if(G.resShown){G.resT=(G.resT||0)+dt;if(G.resT>1){G.resT=0;showResults()}}}
   if(G.finAt!=null&&!G.resShown&&G.t-G.finAt>1.6)showResults();
 }
 const fwdI=(a,b)=>T.closed?((b-a)%T.N+T.N)%T.N:b-a;
@@ -855,6 +890,7 @@ function playerFinish(){
   G.finAt=G.t;toast(tr('finish'),1.6);
   if(G.tramo){G.newBest=!G.best||player.finT<G.best.t;if(G.newBest)LS.set(G.key,{t:player.finT,g:G.rec})}
   else{G.newBest=!G.best||player.finT<G.best.t;if(G.newBest)LS.set(G.key,{t:player.finT})}
+  submitTime();
 }
 function showResults(){
   G.resShown=true;const me=G.order.indexOf(player)+1;
@@ -862,14 +898,17 @@ function showResults(){
   if(G.tramo)h+=`<div class="rbig">${fmt(player.finT)}</div>`;
   else h+=G.order.map((k,i)=>`<div class="rrow${k.isP?' me':''}"><span>${i+1}º</span><span></span><span>${k.fin?fmt(k.finT):'—'}</span></div>`).join('');
   h+=`<p style="color:var(--mut);margin:12px 0 0">${G.newBest?'★ '+tr('newbest'):tr('best')+': '+fmt(G.best?G.best.t:player.finT)}</p>`;
-  h+=`<div class="rbtns"><button class="btn" id="rA">${tr('again')}</button><button class="btn w" id="rS">${tr('share')}</button><button class="btn gh" id="rE">${tr('editor')}</button></div>`;
+  h+=`<div id="rTop"></div>`;
+  h+=G.online?`<div class="rbtns">${NET&&NET.host?`<button class="btn" id="rA">${tr('again')}</button>`:''}<button class="btn gh" id="rE">${tr('room')}</button></div>`:`<div class="rbtns"><button class="btn" id="rA">${tr('again')}</button><button class="btn w" id="rS">${tr('share')}</button><button class="btn gh" id="rE">${tr('editor')}</button></div>`;
   $('#rCard').innerHTML=h;
   if(!G.tramo)$$('#rCard .rrow span:nth-child(2)').forEach((e,i)=>e.textContent=G.order[i].name);
   $('#res').classList.add('on');
-  $('#rA').onclick=()=>startRace();$('#rS').onclick=()=>shareModal();$('#rE').onclick=()=>{stopRace();openEditor()};
+  renderTop();
+  if(G.online){if($('#rA'))$('#rA').onclick=hostStart;$('#rE').onclick=()=>{stopRace();openOnline()}}
+  else{$('#rA').onclick=()=>startRace();$('#rS').onclick=()=>shareModal();$('#rE').onclick=()=>{stopRace();openEditor()}}
   void me;
 }
-$('#rX').onclick=()=>{stopRace();openEditor()};
+$('#rX').onclick=()=>{const o=G&&G.online;stopRace();o?openOnline():openEditor()};
 
 /* ---------- debuxo ---------- */
 function render(){
@@ -984,10 +1023,123 @@ addEventListener('keydown',e=>{const k=KM[e.code];if(!k||!G)return;e.preventDefa
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)inp[k]=0});
 addEventListener('blur',()=>{for(const k in inp)inp[k]=0});
 
+/* ---------- servidor: circuítos gardados, tempos, reto do día (Supabase xogos, prefixo kg_) ---------- */
+const SB_URL='https://pmvbllviitutbnoqpnrs.supabase.co',SB_KEY='sb_publishable_TV9NN3ZpxWjBNnOTqs9-lw_jgS5EZff';
+let sbc=null;const SB=()=>{if(!sbc&&window.supabase)sbc=window.supabase.createClient(SB_URL,SB_KEY);return sbc};
+let UID=LS.get('kg_uid',null);
+if(!UID||UID.length<16){UID=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');LS.set('kg_uid',UID)}
+let UH=null;async function uhash(){if(UH)return UH;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(UID));UH=Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');return UH}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const placeTxt=p=>[p.rua?tr('start')+': '+p.rua:'',p.lugar,p.cp].filter(Boolean).join(' · ');
+const kmTxt=m=>(m/1000).toLocaleString(lang,{maximumFractionDigits:1})+' km';
+function loadPista(p,reto){ED.wps=decP(p.wps);ED.mode=p.modo;ED.prof=p.perfil;LS.set('kg_last',ED);CUR=p;RETO=!!reto;fitNext=true;geom=[];openEditor()}
+function showCur(){const e=$('#eCur');if(e)e.textContent=CUR?(RETO?tr('reto')+' · ':'')+CUR.nome+(CUR.rua||CUR.lugar?' — '+placeTxt(CUR):''):''}
+/* gardar */
+$('#eSave').onclick=()=>{if(!valid)return;$('#sName').value=CUR?CUR.nome:'';$('#sMsg').textContent='';$('#sOk').disabled=false;$('#saveM').classList.add('on');setTimeout(()=>$('#sName').focus(),50)};
+$('#sClose').onclick=()=>$('#saveM').classList.remove('on');
+$('#sOk').onclick=async()=>{const nm=$('#sName').value.trim().slice(0,40);if(!nm){$('#sName').focus();return}
+  const sb=SB();if(!sb){$('#sMsg').textContent=tr('err');return}
+  $('#sOk').disabled=true;$('#sMsg').textContent=tr('loading');
+  let rua='',lugar='',cp='';const p0=ED.wps[0];
+  try{const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=${lang}&lat=${p0[0]}&lon=${p0[1]}`),j=await r.json(),a=j.address||{};
+    rua=a.road||a.pedestrian||a.footway||a.square||'';lugar=[a.suburb||a.neighbourhood||a.quarter||a.city_district,a.city||a.town||a.village||a.municipality].filter(Boolean).join(', ');cp=a.postcode||''}catch(e){}
+  const wps=encP(ED.wps),lonx=Math.round(issueCache.L||plen(geom));
+  const {data,error}=await sb.rpc('kg_gardar',{p_nome:nm,p_autor:(CFG.name||'').slice(0,20),p_aid:UID,p_modo:ED.mode,p_perfil:ED.prof,p_wps:wps,p_lonx:lonx,p_lugar:lugar,p_rua:rua,p_cp:cp,p_lat:p0[0],p_lon:p0[1]});
+  if(error){$('#sOk').disabled=false;$('#sMsg').textContent=/limite/.test(error.message||'')?tr('limit'):tr('err');return}
+  CUR={id:data,nome:nm,rua,lugar,cp,modo:ED.mode,perfil:ED.prof,wps,lonx};RETO=false;showCur();
+  $('#sMsg').textContent=tr('saved',data);setTimeout(()=>$('#saveM').classList.remove('on'),1600)};
+/* listas */
+let LTAB='new',LDATA=[];
+async function openLists(tab){show('lists');if(tab)LTAB=tab;$$('#lTabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===LTAB));
+  const box=$('#lBox');box.textContent=tr('loading');const sb=SB();if(!sb){box.textContent=tr('err');return}
+  let q=sb.from('kg_pistas').select('id,nome,autor,modo,perfil,wps,lonx,lugar,rua,cp,xogos,creado');
+  if(LTAB==='new')q=q.order('creado',{ascending:false}).limit(25);
+  else if(LTAB==='top')q=q.order('xogos',{ascending:false}).limit(25);
+  else q=q.eq('autor_hash',await uhash()).order('creado',{ascending:false}).limit(10);
+  const {data,error}=await q;if(error){box.textContent=tr('err');return}
+  LDATA=data||[];if(!LDATA.length){box.textContent=tr('empty');return}
+  box.innerHTML=LDATA.map((p,i)=>`<div class="pi"><button class="pb" data-i="${i}"><b>${esc(p.nome)}</b><span>${esc(placeTxt(p))}</span><small>${kmTxt(p.lonx)} · ${tr(p.modo==='c'?'circL':'tramoL')} · ${p.xogos} ${tr('plays')}${p.autor?' · '+tr('by')+' '+esc(p.autor):''}</small></button>${LTAB==='mine'?`<button class="pdel" data-i="${i}">${tr('del')}</button>`:''}</div>`).join('');
+}
+$('#lTabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openLists(b.dataset.v)};
+$('#lBox').onclick=async e=>{const b=e.target.closest('.pb');if(b){loadPista(LDATA[+b.dataset.i]);return}
+  const d=e.target.closest('.pdel');if(!d)return;if(!d.dataset.ok){d.dataset.ok=1;d.textContent=tr('sure');return}
+  const p=LDATA[+d.dataset.i];await SB().rpc('kg_borrar',{p_id:p.id,p_aid:UID});if(CUR&&CUR.id===p.id)CUR=null;openLists('mine')};
+$('#lBack').onclick=()=>NET?openOnline():show('menu');
+/* reto do día */
+function drawMini(cv,pts,closed){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;const c=cv.getContext('2d');
+  if(pts.length<2)return;const P=pts.map(p=>[p[1]*Math.cos(p[0]*Math.PI/180),-p[0]]);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of P){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}
+  const s=Math.min((cv.width-40)/(x1-x0||1e-9),(cv.height-40)/(y1-y0||1e-9)),ox=(cv.width-(x1-x0)*s)/2,oy=(cv.height-(y1-y0)*s)/2;
+  c.lineJoin='round';c.lineCap='round';c.beginPath();P.forEach((p,i)=>{const X=ox+(p[0]-x0)*s,Y=oy+(p[1]-y0)*s;i?c.lineTo(X,Y):c.moveTo(X,Y)});if(closed)c.closePath();
+  c.strokeStyle='#fff';c.lineWidth=12*d;c.stroke();c.setLineDash([8*d,8*d]);c.strokeStyle='#e63946';c.stroke();c.setLineDash([]);c.strokeStyle='#2c2b33';c.lineWidth=7*d;c.stroke();
+  c.fillStyle='#2a9d8f';c.beginPath();c.arc(ox+(P[0][0]-x0)*s,oy+(P[0][1]-y0)*s,8*d,0,7);c.fill()}
+async function openReto(){show('retoS');const box=$('#rtBox');box.textContent=tr('loading');const sb=SB();if(!sb){box.textContent=tr('err');return}
+  const {data,error}=await sb.rpc('kg_reto',{p_data:today()});if(error){box.textContent=tr('err');return}if(!data||!data.length){box.textContent=tr('empty');return}
+  const p=data[0];const {data:ts}=await sb.from('kg_tempos').select('nome,vehiculo,tempo').eq('pista',p.id).eq('duracion','reto').eq('data',today()).order('tempo').limit(10);
+  box.innerHTML=`<p class="mut">${new Date().toLocaleDateString(lang,{weekday:'long',day:'numeric',month:'long'})}</p><h3 class="ttl rtn">${esc(p.nome)}</h3><p class="where">${esc(placeTxt(p))}</p>
+    <p class="mut">${kmTxt(p.lonx)} · ${tr(p.modo==='c'?'circL':'tramoL')}${p.autor?' · '+tr('by')+' '+esc(p.autor):''}</p><canvas id="rtMap"></canvas>
+    <button class="btn big" id="rtGo">${tr('play')}</button><div class="lbl">${tr('rankToday')}</div>
+    ${ts&&ts.length?ts.map((t,i)=>`<div class="rrow"><span>${i+1}º</span><span>${esc(t.nome)}</span><span>${fmt(t.tempo)}</span></div>`).join(''):`<p class="mut">${tr('noTimes')}</p>`}`;
+  requestAnimationFrame(()=>drawMini($('#rtMap'),decP(p.wps),p.modo==='c'));$('#rtGo').onclick=()=>loadPista(p,true)}
+$('#rtBack').onclick=()=>show('menu');
+/* tempos */
+async function submitTime(){const sb=SB();if(!sb||!CUR||G.online)return;const du=RETO?'reto':(G.tramo?'tramo':CFG.dur),g=G;
+  try{await sb.from('kg_tempos').insert({pista:CUR.id,nome:(CFG.name||tr('you')).slice(0,20),xogador:await uhash(),vehiculo:CFG.veh,tempo:+player.finT.toFixed(2),duracion:du});
+    let q=sb.from('kg_tempos').select('nome,tempo').eq('pista',CUR.id).eq('duracion',du).order('tempo').limit(5);if(RETO)q=q.eq('data',today());
+    const {data}=await q;g.top=data||[];renderTop()}catch(e){}}
+function renderTop(){const e=$('#rTop');if(!e||!G||!G.top)return;e.innerHTML=`<div class="lbl">${tr(RETO?'rankToday':'bestTimes')}</div>`+G.top.map((t,i)=>`<div class="rrow"><span>${i+1}º</span><span>${esc(t.nome)}</span><span>${fmt(t.tempo)}</span></div>`).join('')}
+
+/* ---------- multixogador en tempo real (Supabase Realtime) ---------- */
+let NET=null;
+function roomCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
+const meInfo=()=>({name:(CFG.name||tr('you')).slice(0,14),veh:CFG.veh,wh:CFG.wh,ac:CFG.ac,col:CFG.col,host:!!(NET&&NET.host)});
+function openOnline(){show('lobby');renderLobby()}
+function leaveRoom(){if(NET){try{NET.ch.unsubscribe()}catch(e){}NET=null}}
+function joinRoom(code,host){leaveRoom();const sb=SB();if(!sb){$('#lbMsg').textContent=tr('err');return}
+  const ch=sb.channel('kg_'+code,{config:{broadcast:{self:false},presence:{key:UID}}});
+  NET={ch,code,host,players:[]};
+  ch.on('presence',{event:'sync'},()=>{if(!NET||NET.ch!==ch)return;const st=ch.presenceState();NET.players=Object.entries(st).map(([k,v])=>Object.assign({uid:k},v[0]||{}));renderLobby()});
+  ch.on('broadcast',{event:'start'},({payload})=>netStart(payload));
+  ch.on('broadcast',{event:'st'},({payload})=>netState(payload));
+  ch.on('broadcast',{event:'ev'},({payload})=>netEvent(payload));
+  ch.subscribe(async s=>{if(s==='SUBSCRIBED')await ch.track(meInfo())});
+  renderLobby()}
+function renderLobby(){const box=$('#lbBox');if(!$('#lobby').classList.contains('on'))return;
+  if(!NET){box.innerHTML=`<p class="mut">${tr('onlineTxt')}</p><div class="lbl">${tr('name')}</div><input id="lbName" class="tin" maxlength="12">
+    <div class="rbtns"><button class="btn" id="lbNew">${tr('newRoom')}</button></div>
+    <div class="lbl">${tr('code')}</div><div class="erow"><input id="lbCode" class="tin cd" maxlength="4" autocapitalize="characters"><button class="btn w" id="lbJoin">${tr('join')}</button></div><p class="mut" id="lbMsg"></p>`;
+    $('#lbName').value=CFG.name;$('#lbName').oninput=e=>{CFG.name=e.target.value.trim();LS.set('kg_cfg',CFG)};
+    $('#lbNew').onclick=()=>joinRoom(roomCode(),true);
+    $('#lbJoin').onclick=()=>{const c=$('#lbCode').value.trim().toUpperCase();if(c.length!==4){$('#lbMsg').textContent=tr('badCode');return}joinRoom(c,false)};return}
+  const pl=NET.players,trk=CUR?CUR.nome+(CUR.rua||CUR.lugar?' — '+placeTxt(CUR):''):(valid&&geom.length>1?tr('editorTrack'):tr('needTrack'));
+  box.innerHTML=`<div class="lbl">${tr('room')}</div><div class="rbig">${esc(NET.code)}</div><p class="mut">${tr('shareCode')}</p>
+    <div class="lbl">${tr('players')} (${pl.length})</div>${pl.map(p=>`<div class="rrow"><span style="color:${/^#[0-9a-f]{6}$/i.test(p.col||'')?p.col:'#fff'}">●</span><span>${esc(p.name)}${p.host?' · '+tr('host'):''}</span><span>${esc(tr('v_'+(VEH[p.veh]?p.veh:'patinete')))}</span></div>`).join('')}
+    ${NET.host?`<div class="lbl">${tr('circL')}</div><p>${esc(trk)}</p><div class="rbtns"><button class="btn w" id="lbTr">${tr('tracks')}</button><button class="btn w" id="lbEd">${tr('editor')}</button></div>
+      <div class="rbtns"><button class="btn big" id="lbGo" ${valid&&geom.length>1?'':'disabled'}>${tr('startBtn')}</button></div>`:`<p class="mut">${tr('waitHost')}</p>`}
+    <div class="rbtns"><button class="btn w" id="lbVeh">${tr('vehicle')}</button><button class="btn gh" id="lbOut">${tr('leave')}</button></div>`;
+  if(NET.host){$('#lbTr').onclick=()=>openLists('new');$('#lbEd').onclick=()=>openEditor();$('#lbGo').onclick=hostStart}
+  $('#lbVeh').onclick=()=>openGarage(()=>{if(NET)NET.ch.track(meInfo());openOnline()});
+  $('#lbOut').onclick=()=>{leaveRoom();renderLobby()}}
+$('#lbBack').onclick=()=>show('menu');
+function hostStart(){if(!NET||!NET.host||!valid||geom.length<2)return;
+  const pl={mode:ED.mode,g:encP(geom),dur:CFG.dur,at:Date.now()+4500,order:NET.players.map(p=>p.uid).sort()};
+  NET.ch.send({type:'broadcast',event:'start',payload:pl});netStart(pl)}
+function netStart(pl){if(!NET)return;try{geom=decP(pl.g);ED.mode=pl.mode==='t'?'t':'c'}catch(e){return}startRace({online:pl})}
+function netState(s){if(!G||!G.online)return;const k=karts.find(q=>q.uid===s.u);if(!k)return;k.net=Object.assign({},s,{t:performance.now()});if(!k.inited){k.x=s.x;k.y=s.y;k.a=s.a;k.inited=1}}
+function netEvent(e){if(!G||!G.online)return;
+  if(e.k==='o')G.haz.push({x:+e.x,y:+e.y,arm:.35,life:40});
+  else if(e.k==='b'){G.fx.push({x:+e.x,y:+e.y,t:0});if(Math.hypot(player.x-e.x,player.y-e.y)<20){player.stun=1;player.vx*=.55;player.vy*=.55;toast(tr('honk'))}}
+  else if(e.k==='c'){player.slip=3.5;toast(tr('rainHit'))}}
+function netSend(ev,payload){if(NET&&G&&G.online)NET.ch.send({type:'broadcast',event:ev,payload})}
+function netKart(k,dt){const s=k.net;if(!s)return;const age=Math.min(.3,(performance.now()-s.t)/1000),tx=s.x+s.vx*age,ty=s.y+s.vy*age,f=Math.min(1,dt*12);
+  k.x+=(tx-k.x)*f;k.y+=(ty-k.y)*f;k.a+=angN(s.a-k.a)*f;k.vx=s.vx;k.vy=s.vy;k.sp=Math.hypot(s.vx,s.vy);k.prog=s.p;k.cpN=s.c;
+  if(s.f&&!k.fin){k.fin=true;k.finT=s.ft}k.boost=s.b?.1:0;proj(k,false)}
+
 /* ---------- arranque ---------- */
 applyLang();
 const h=decodeURIComponent(location.hash);
-if(h.startsWith('#pista=')){const cd=h.slice(7);ED.mode=cd[0]==='t'?'t':'c';ED.prof=cd[1]==='p'?'foot':'car';ED.wps=decP(cd.slice(2));fitNext=true;openEditor()}
+if(h.startsWith('#p=')){const id=h.slice(3);(async()=>{const sb=SB();if(!sb)return;const {data}=await sb.from('kg_pistas').select('id,nome,autor,modo,perfil,wps,lonx,lugar,rua,cp,xogos').eq('id',id).limit(1);if(data&&data[0])loadPista(data[0])})()}
+else if(h.startsWith('#pista=')){const cd=h.slice(7);ED.mode=cd[0]==='t'?'t':'c';ED.prof=cd[1]==='p'?'foot':'car';ED.wps=decP(cd.slice(2));fitNext=true;openEditor()}
 }
 </script>
 </body>
