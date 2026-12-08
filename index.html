@@ -332,7 +332,7 @@ const IM={};['box','ourizo','poza','cinta','i_cafe','i_ourizo','i_bucina','i_chu
 function spr(c,n,x,y,w,a){const im=IM[n];if(!im)return false;const h=w*im.height/im.width;c.save();c.translate(x,y);if(a)c.rotate(a);c.drawImage(im,-w/2,-h/2,w,h);c.restore();return true}
 const SPR={};Object.keys(VEH).forEach(v=>{const i=new Image();i.onload=()=>{SPR[v]=i;if($('#garage').classList.contains('on'))paintGarage()};i.src='sprites/'+v+'.png'});
 /* tingue o magenta dun sprite coa cor elixida, conservando luces e sombras */
-const TINT=new Map(),VLEN={patinete:4.2,carro:4.6,vespa:4.5,tractor:5,furgo:5.6,cadeira:3.9};
+const TINT=new Map(),VLEN={patinete:4.2,carro:4.6,vespa:4.5,tractor:5,furgo:5.6,cadeira:2.9};
 const PZ={};['aleiron','parachoques','cesta','roda_normal','roda_gordas','roda_finas'].forEach(n=>{const i=new Image();i.onload=()=>{PZ[n]=i;if($('#garage').classList.contains('on'))paintGarage()};i.src='sprites/pezas/'+n+'.png'});
 function tinted(key,im,col){const k=key+col;let t=TINT.get(k);if(t)return t;
   const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);
@@ -351,6 +351,9 @@ function drawVeh(c,v,col,wh,ac){
     const rn='roda_'+(wh||'normal'),rl=(wh==='gordas'?1.25:wh==='finas'?1.1:1.05);
     for(const q of WPOS[v]||[])pz(c,rn,q[0]*w,q[1]*h,rl*(q[2]||1));
     if(ac==='aleiron')pz(c,'aleiron',-w/2-.1,0,h*.42,col);
+    if(v==='cadeira'){/* base de cinco patas regular, debuxada */const R=w*.62;c.lineCap='round';
+      for(const [lw,cl] of[[.5,'#16161a'],[.28,'#6b6b74']]){c.strokeStyle=cl;c.lineWidth=lw;c.beginPath();for(let i=0;i<5;i++){const t=i*Math.PI*2/5;c.moveTo(0,0);c.lineTo(Math.cos(t)*R,Math.sin(t)*R)}c.stroke()}
+      for(let i=0;i<5;i++){const t=i*Math.PI*2/5,x=Math.cos(t)*R,y=Math.sin(t)*R;c.fillStyle='#16161a';c.beginPath();c.arc(x,y,.34*(wh==='gordas'?1.3:wh==='finas'?.8:1),0,7);c.fill();c.fillStyle='#55555e';c.beginPath();c.arc(x-.06,y-.06,.16,0,7);c.fill()}}
     c.drawImage(im,-w/2,-h/2,w,h);
     if(ac==='parachoques')pz(c,'parachoques',w/2+.05,0,h*.38,col);
     else if(ac==='cesta')pz(c,'cesta',w*.36,0,Math.min(1.4,h*.6));
