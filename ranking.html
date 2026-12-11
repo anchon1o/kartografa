@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="gl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kartografía · Clasificación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Ranking do reto do día de Kartografía, para incrustar en cagando.
+   Parámetros: lang (gl/es/ca/eu), n (número de filas, 10 por defecto),
+   p (hoxe | onte), v (sen uso de momento, aceptado por compatibilidade) */
+:root{--asf:#24232a;--asf2:#34333c;--y:#ffd23f;--r:#e63946;--mut:#c9c6d3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--asf);color:#fff;font:15px/1.35 Rubik,system-ui,sans-serif}
+.kerb{height:8px;background:repeating-linear-gradient(90deg,var(--r) 0 20px,#fff 20px 40px)}
+.w{padding:12px 14px 14px}
+h1{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:22px;line-height:1.05;margin:0;color:var(--y)}
+h1 span{color:#fff}
+.k{font-size:12px;color:var(--mut);margin:2px 0 10px}
+.tr{background:var(--asf2);border-radius:12px;padding:9px 12px;margin-bottom:10px}
+.tr b{display:block;font-size:16px}
+.tr small{color:var(--y);font-weight:600}
+.row{display:grid;grid-template-columns:2em 30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 2px;border-bottom:1px solid #ffffff14;font-weight:600}
+.row.top .p{color:var(--y);font-family:Bungee,sans-serif;font-weight:400}
+.row img{width:30px;height:22px;object-fit:contain;filter:saturate(0) brightness(1.25)}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .t{font-variant-numeric:tabular-nums;white-space:nowrap}
+.e{color:var(--mut);padding:10px 2px}
+a{color:var(--y)}
+</style>
+</head>
+<body>
+<div class="kerb"></div>
+<div class="w">
+  <h1>KARTO<span>GRAFÍA</span></h1>
+  <div class="k" id="k"></div>
+  <div id="box"><div class="e">…</div></div>
+</div>
+<script>
+{
+const SB='https://pmvbllviitutbnoqpnrs.supabase.co',KEY='sb_publishable_TV9NN3ZpxWjBNnOTqs9-lw_jgS5EZff';
+const Q=new URLSearchParams(location.search);
+const T={
+ gl:{t:'Reto do día',y:'Reto de onte',e:'Aínda ninguén o fixo. Sé a primeira persoa!',x:'Non se puido cargar',s:'Saída',none:'Hoxe non hai reto',p:'Xogar'},
+ es:{t:'Reto del día',y:'Reto de ayer',e:'Todavía nadie lo ha hecho. ¡Sé la primera persona!',x:'No se pudo cargar',s:'Salida',none:'Hoy no hay reto',p:'Jugar'},
+ ca:{t:'Repte del dia',y:"Repte d'ahir",e:'Encara no ho ha fet ningú. Sigues la primera persona!',x:"No s'ha pogut carregar",s:'Sortida',none:'Avui no hi ha repte',p:'Juga'},
+ eu:{t:'Eguneko erronka',y:'Atzoko erronka',e:'Oraindik inork ez du egin. Izan zaitez lehena!',x:'Ezin izan da kargatu',s:'Irteera',none:'Gaur ez dago erronkarik',p:'Jokatu'}};
+const lang=T[Q.get('lang')]?Q.get('lang'):'gl',L=T[lang];document.documentElement.lang=lang;
+const n=Math.max(1,Math.min(50,parseInt(Q.get('n'))||10)),ayer=Q.get('p')==='onte'||Q.get('p')==='ayer';
+const d0=new Date();if(ayer)d0.setDate(d0.getDate()-1);
+const day=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
+const VEH=['patinete','carro','vespa','tractor','furgo','cadeira'];
+const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(1)};
+const $=s=>document.querySelector(s);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+$('#k').textContent=(ayer?L.y:L.t)+' · '+d0.toLocaleDateString(lang,{day:'numeric',month:'long'});
+const get=u=>fetch(SB+'/rest/v1/'+u,{headers:{apikey:KEY,Authorization:'Bearer '+KEY}}).then(r=>{if(!r.ok)throw 0;return r.json()});
+(async()=>{
+  const box=$('#box');
+  try{
+    const ps=await get('rpc/kg_reto?p_data='+day);
+    box.textContent='';
+    if(!ps||!ps.length){box.append(el('div','e',L.none));return}
+    const p=ps[0],tr=el('div','tr');tr.append(el('b',null,p.nome));
+    const place=[p.rua?L.s+': '+p.rua:'',p.lugar,p.cp].filter(Boolean).join(' · ');if(place)tr.append(el('small',null,place));box.append(tr);
+    const ts=await get('kg_tempos?select=nome,vehiculo,tempo,xogador&pista=eq.'+encodeURIComponent(p.id)+'&duracion=eq.reto&data=eq.'+day+'&order=tempo.asc&limit=200');
+    const seen=new Set(),best=[];for(const t of ts){if(seen.has(t.xogador))continue;seen.add(t.xogador);best.push(t);if(best.length>=n)break}
+    if(!best.length){box.append(el('div','e',L.e));return}
+    best.forEach((t,i)=>{const r=el('div','row'+(i<3?' top':''));r.append(el('span','p',(i+1)+'º'));
+      const im=new Image();im.alt='';im.src='sprites/'+(VEH.includes(t.vehiculo)?t.vehiculo:'patinete')+'.png';r.append(im);
+      r.append(el('span','n',t.nome));r.append(el('span','t',fmt(t.tempo)));box.append(r)});
+  }catch(e){box.textContent='';box.append(el('div','e',L.x))}
+})();
+}
+</script>
+</body>
+</html>
