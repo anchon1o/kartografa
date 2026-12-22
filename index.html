@@ -733,18 +733,70 @@ function mzone(t){
   if(t.place==='square'||t.highway==='pedestrian')return'#e4dccb';
   if(t.landuse==='railway'||t.landuse==='industrial'||t.landuse==='port')return'#d2c9b6';
   return null}
-async function fetchMap(){
+/* datos: teselas vectoriais de OpenFreeMap (rápidas, con mar); se fallan, Overpass */
+function mvt(buf){const b=new Uint8Array(buf);let p=0;
+  const vi=()=>{let r=0,sh=0,x;do{x=b[p++];r+=(x&127)*2**sh;sh+=7}while(x&128);return r};
+  const skip=t=>{if(t===0)vi();else if(t===1)p+=8;else if(t===2){const l=vi();p+=l}else if(t===5)p+=4};
+  const str=(e)=>{const s=new TextDecoder().decode(b.subarray(p,e));p=e;return s};
+  const L=[];while(p<b.length){const k=vi(),f=k>>3,t=k&7;if(f===3&&t===2){const e=vi()+p,ly={name:'',ext:4096,keys:[],vals:[],feats:[]};
+    while(p<e){const k2=vi(),f2=k2>>3,t2=k2&7;
+      if(f2===1)ly.name=str(vi()+p);
+      else if(f2===2){const e2=vi()+p,ft={tags:[],type:0,geom:[]};while(p<e2){const k3=vi(),f3=k3>>3,t3=k3&7;
+          if(f3===2&&t3===2){const e3=vi()+p;while(p<e3)ft.tags.push(vi())}else if(f3===3)ft.type=vi();else if(f3===4&&t3===2){const e3=vi()+p;while(p<e3)ft.geom.push(vi())}else skip(t3)}ly.feats.push(ft)}
+      else if(f2===3)ly.keys.push(str(vi()+p));
+      else if(f2===4){const e2=vi()+p;let v=null;while(p<e2){const k3=vi(),f3=k3>>3,t3=k3&7;if(f3===1)v=str(vi()+p);else if(f3===4||f3===5)v=vi();else if(f3===6){const z=vi();v=(z>>>1)^-(z&1)}else if(f3===7)v=!!vi();else if(f3===2){v=new DataView(b.buffer,b.byteOffset+p,4).getFloat32(0,true);p+=4}else if(f3===3){v=new DataView(b.buffer,b.byteOffset+p,8).getFloat64(0,true);p+=8}else skip(t3)}ly.vals.push(v)}
+      else if(f2===5)ly.ext=vi();else skip(t2)}L.push(ly)}else skip(t)}
+  return L}
+function mvtGeom(g){const out=[];let x=0,y=0,cur=null,i=0;const zz=n=>(n>>>1)^-(n&1);
+  while(i<g.length){const c=g[i++],id=c&7,n=c>>3;
+    if(id===1){for(let k=0;k<n;k++){x+=zz(g[i++]);y+=zz(g[i++]);cur=[x,y];out.push(cur)}}
+    else if(id===2){for(let k=0;k<n;k++){x+=zz(g[i++]);y+=zz(g[i++]);cur.push(x,y)}}
+    else if(id===7){if(cur)cur.push(cur[0],cur[1])}}
+  return out}
+let OFM=null;
+async function fetchOFM(){
+  const to=ms=>{const ac=new AbortController();setTimeout(()=>ac.abort(),ms);return ac.signal};
+  if(!OFM){const j=await (await fetch('https://tiles.openfreemap.org/planet',{signal:to(8000)})).json();OFM=j.tiles[0]}
+  const [x0,y0,x1,y1]=T.bb,m=170,Z=14,f=2**(19-Z)*256;
+  const tx0=Math.floor(((x0-m)/T.mpp+T.ox)/f),tx1=Math.floor(((x1+m)/T.mpp+T.ox)/f),ty0=Math.floor(((y0-m)/T.mpp+T.oy)/f),ty1=Math.floor(((y1+m)/T.mpp+T.oy)/f);
+  if((tx1-tx0+1)*(ty1-ty0+1)>9)throw 0;
+  const items=[],jobs=[];
+  for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++)jobs.push((async()=>{
+    const r=await fetch(OFM.replace('{z}',Z).replace('{x}',tx).replace('{y}',ty),{signal:to(12000)});if(!r.ok)throw 0;
+    for(const ly of mvt(await r.arrayBuffer())){
+      const W=(px,py)=>[((tx+px/ly.ext)*f-T.ox)*T.mpp,((ty+py/ly.ext)*f-T.oy)*T.mpp];
+      for(const ft of ly.feats){const t={};for(let i=0;i<ft.tags.length;i+=2)t[ly.keys[ft.tags[i]]]=ly.vals[ft.tags[i+1]];
+        let it=null;const nm=ly.name;
+        if(nm==='building'&&ft.type===3)it={k:'b'};
+        else if(nm==='water'&&ft.type===3)it={k:'z',col:'#3aa3d6'};
+        else if(nm==='park'&&ft.type===3&&t.class!=='nature_reserve'&&t.class!=='national_park')it={k:'z',col:'#86bd55'};
+        else if(nm==='landcover'&&ft.type===3){const c=t.class;const col=c==='wood'?'#5f9a3c':c==='grass'||c==='wetland'?'#86bd55':c==='sand'?'#f0d9a0':c==='farmland'?'#a9c48d':null;if(col)it={k:'z',col}}
+        else if(nm==='landuse'&&ft.type===3){const c=t.class;const col=c==='pitch'||c==='stadium'||c==='track'?'#5fae48':c==='playground'?'#86bd55':c==='cemetery'?'#a9c48d':c==='railway'||c==='industrial'?'#d2c9b6':null;if(col)it={k:'z',col}}
+        else if(nm==='transportation'&&ft.type===2&&t.brunnel!=='tunnel'){const c=t.class;
+          const w=c==='motorway'?13:c==='trunk'||c==='primary'?12:c==='secondary'?10:c==='tertiary'?9:c==='minor'?7:c==='service'?5:c==='track'?3.5:c==='path'?3:0;
+          if(w)it={k:'r',w,two:t.oneway!==1&&w>=9}}
+        if(!it)continue;
+        for(const ring of mvtGeom(ft.geom)){const pts=[];for(let i=0;i<ring.length;i+=2){const q=W(ring[i],ring[i+1]);pts.push(q[0],q[1])}
+          items.push(Object.assign({pts,closed:ft.type===3},it))}}}})());
+  await Promise.all(jobs);if(items.length<5)throw 0;return items}
+async function fetchOverpass(){
   let s=90,w=180,n=-90,e=-180;for(const p of geom){s=Math.min(s,p[0]);n=Math.max(n,p[0]);w=Math.min(w,p[1]);e=Math.max(e,p[1])}
-  const m=.0017,ml=m/Math.cos(s*Math.PI/180);s-=m;n+=m;w-=ml;e+=ml;
+  const m=.0015,ml=m/Math.cos(s*Math.PI/180);s-=m;n+=m;w-=ml;e+=ml;
   const b=[s,w,n,e].map(v=>v.toFixed(5)).join(',');
-  const q=`[out:json][timeout:25];(way["building"](${b});way["highway"](${b});way["landuse"](${b});way["leisure"](${b});way["natural"](${b});way["amenity"="parking"](${b});way["place"="square"](${b});way["waterway"="riverbank"](${b}););out geom qt;`;
-  const one=async u=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),22000);
+  const q=`[out:json][timeout:20];(way["building"](${b});way["highway"](${b});way["landuse"~"forest|grass|meadow|cemetery|village_green|railway|industrial"](${b});way["leisure"~"park|garden|pitch|playground|track|swimming_pool"](${b});way["natural"~"water|beach|sand|wood|scrub|grassland"](${b});way["amenity"="parking"](${b}););out geom(${b});`;
+  const one=async u=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
     const r=await fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});clearTimeout(to);
     if(!r.ok)throw 0;const j=await r.json();if(!j||!j.elements||!j.elements.length)throw 0;return j.elements};
-  try{return await Promise.any(['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'].map(one))}catch(e){return null}
-}
-function buildMap(els){
-  const toW=(la,lo)=>{const m=merc(la,lo);return[(m[0]-T.ox)*T.mpp,(m[1]-T.oy)*T.mpp]};
+  const els=await Promise.any(['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'].map(one));
+  const toW=(la,lo)=>{const m=merc(la,lo);return[(m[0]-T.ox)*T.mpp,(m[1]-T.oy)*T.mpp]},items=[];
+  for(const el of els){if(!el.geometry||el.geometry.length<2)continue;const t=el.tags||{},pts=[];for(const g of el.geometry){if(!g)continue;const p=toW(g.lat,g.lon);pts.push(p[0],p[1])}
+    const n=pts.length,closed=n>=8&&Math.abs(pts[0]-pts[n-2])<.01&&Math.abs(pts[1]-pts[n-1])<.01;
+    if(t.building&&closed)items.push({k:'b',pts,closed,id:el.id});
+    else if(t.highway&&!(t.area==='yes'&&closed)){const w=RW[t.highway];if(w)items.push({k:'r',pts,w,two:w>=9&&t.oneway!=='yes'})}
+    else if(closed){const col=mzone(t);if(col)items.push({k:'z',pts,closed,col})}}
+  return items}
+async function fetchMap(){try{return await fetchOFM()}catch(e){}try{return await fetchOverpass()}catch(e){return null}}
+function buildMap(items){
   const M={ch:new Map()};let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const chunk=(x,y)=>{const k=Math.floor(x/MCH)+','+Math.floor(y/MCH);let c=M.ch.get(k);if(!c){c={z:new Map(),pl:new Path2D(),fw:new Path2D(),rd:new Map(),cl:new Path2D(),sh:new Path2D(),roof:new Map(),rg:new Map(),trees:[]};M.ch.set(k,c)}return c};
   const pth=(m,key)=>{let p=m.get(key);if(!p){p=new Path2D();m.set(key,p)}return p};
@@ -753,31 +805,21 @@ function buildMap(els){
   const onTrack=(pts,bb)=>{for(let gx=Math.floor((bb[0]-HW)/GC);gx<=Math.floor((bb[2]+HW)/GC);gx++)for(let gy=Math.floor((bb[1]-HW)/GC);gy<=Math.floor((bb[3]+HW)/GC);gy++){const a=TG.get(gx+','+gy);if(!a)continue;
     for(const i of a){const x=T.X[i],y=T.Y[i];if(inPoly(x,y,pts))return true;for(let j=0;j<pts.length-2;j+=2)if(segD(x,y,pts[j],pts[j+1],pts[j+2],pts[j+3])[0]<HW+.6)return true}}return false};
   const nearT=(x,y)=>{const a=TG.get(Math.floor(x/GC)+','+Math.floor(y/GC));if(!a)return false;for(const i of a)if(Math.hypot(T.X[i]-x,T.Y[i]-y)<HW+3)return true;return false};
-  for(const el of els){
-    if(!el.geometry||el.geometry.length<2)continue;const t=el.tags||{};
-    const pts=[];for(const g of el.geometry){const p=toW(g.lat,g.lon);pts.push(p[0],p[1])}
-    const n=pts.length,closed=n>=8&&Math.abs(pts[0]-pts[n-2])<.01&&Math.abs(pts[1]-pts[n-1])<.01;
+  for(const it of items){const pts=it.pts,n=pts.length;if(n<4)continue;
     const bb=[1e9,1e9,-1e9,-1e9];for(let i=0;i<n;i+=2){bb[0]=Math.min(bb[0],pts[i]);bb[1]=Math.min(bb[1],pts[i+1]);bb[2]=Math.max(bb[2],pts[i]);bb[3]=Math.max(bb[3],pts[i+1])}
     const c=chunk((bb[0]+bb[2])/2,(bb[1]+bb[3])/2);
-    if(t.building&&closed){
-      if(onTrack(pts,bb))continue;
-      const col=ROOF2[el.id%ROOF2.length];poly(c.sh,pts,1.4,1.7);poly(pth(c.roof,col),pts,0,0);
-      /* cumio ao longo do lado máis longo */
+    if(it.k==='b'){if(n<8||onTrack(pts,bb))continue;
+      const col=ROOF2[Math.abs(it.id!=null?it.id:Math.round(bb[0]*7+bb[1]*13))%ROOF2.length];poly(c.sh,pts,1.4,1.7);poly(pth(c.roof,col),pts,0,0);
       let L=0,ux=1,uy=0,cx=0,cy=0;for(let i=0;i<n-2;i+=2){const dx=pts[i+2]-pts[i],dy=pts[i+3]-pts[i+1],l=Math.hypot(dx,dy);cx+=pts[i];cy+=pts[i+1];if(l>L){L=l;ux=dx/l;uy=dy/l}}
       cx/=(n/2-1);cy/=(n/2-1);let lo=1e9,hi=-1e9,wlo=1e9,whi=-1e9;for(let i=0;i<n;i+=2){const u=(pts[i]-cx)*ux+(pts[i+1]-cy)*uy,v=-(pts[i]-cx)*uy+(pts[i+1]-cy)*ux;lo=Math.min(lo,u);hi=Math.max(hi,u);wlo=Math.min(wlo,v);whi=Math.max(whi,v)}
       const wd=whi-wlo;if(wd>2.5&&wd<26&&hi-lo>3){const g=pth(c.rg,col),k=Math.min(wd/2,(hi-lo)/2)*.85,mv=(wlo+whi)/2;
-        g.moveTo(cx+ux*(lo+k)-uy*mv,cy+uy*(lo+k)+ux*mv);g.lineTo(cx+ux*(hi-k)-uy*mv,cy+uy*(hi-k)+ux*mv)}
-    }else if(t.highway&&!(t.area==='yes'&&closed)){
-      const w=RW[t.highway];if(!w)continue;
-      if(w<=3.5){const P=c.fw;P.moveTo(pts[0],pts[1]);for(let i=2;i<n;i+=2)P.lineTo(pts[i],pts[i+1]);continue}
-      const P=pth(c.rd,w);P.moveTo(pts[0],pts[1]);for(let i=2;i<n;i+=2)P.lineTo(pts[i],pts[i+1]);
-      if(w>=9&&t.oneway!=='yes'){c.cl.moveTo(pts[0],pts[1]);for(let i=2;i<n;i+=2)c.cl.lineTo(pts[i],pts[i+1])}
-    }else if(closed){
-      const col=mzone(t);if(!col)continue;poly(pth(c.z,col),pts,0,0);if(col==='#5fae48')poly(c.pl,pts,0,0);
+        g.moveTo(cx+ux*(lo+k)-uy*mv,cy+uy*(lo+k)+ux*mv);g.lineTo(cx+ux*(hi-k)-uy*mv,cy+uy*(hi-k)+ux*mv)}}
+    else if(it.k==='r'){const P=it.w<=3.5?c.fw:pth(c.rd,it.w);P.moveTo(pts[0],pts[1]);for(let i=2;i<n;i+=2)P.lineTo(pts[i],pts[i+1]);
+      if(it.two){c.cl.moveTo(pts[0],pts[1]);for(let i=2;i<n;i+=2)c.cl.lineTo(pts[i],pts[i+1])}}
+    else{const col=it.col;poly(pth(c.z,col),pts,0,0);if(col==='#5fae48')poly(c.pl,pts,0,0);
       if(col==='#86bd55'||col==='#5f9a3c'||col==='#a9c48d'){let ar=0;for(let i=0;i<n-2;i+=2)ar+=pts[i]*pts[i+3]-pts[i+2]*pts[i+1];ar=Math.abs(ar/2);
         const k=Math.min(90,Math.floor(ar/(col==='#5f9a3c'?45:150)));for(let q=0;q<k*3&&c.trees.length<k*3+400;q++){const x=bb[0]+rnd()*(bb[2]-bb[0]),y=bb[1]+rnd()*(bb[3]-bb[1]);
-          if(inPoly(x,y,pts)&&!nearT(x,y))c.trees.push(x,y,1.7+rnd()*1.6)}}
-    }
+          if(inPoly(x,y,pts)&&!nearT(x,y))c.trees.push(x,y,1.7+rnd()*1.6)}}}
   }
   M.dark=new Map(ROOF2.map(c=>[c,shade(c,-.28)]));M.lit=new Map(ROOF2.map(c=>[c,shade(c,.3)]));
   return M}
@@ -811,6 +853,7 @@ function wash(t){
 function loadMap(){
   if(CFG.gfx==='foto'||!G)return;const g=G,key=code();let e=MAPC.get(key);
   if(!e){e={p:fetchMap().then(els=>els?buildMap(els):null)};MAPC.set(key,e)}
+  if(!e.m)toast(tr('loadmap'),1.6);
   if(e.m){g.map=e.m;g.mapA=1;return}
   e.p.then(m=>{if(m)e.m=m;else MAPC.delete(key);if(G!==g)return;if(m)g.map=m;else{g.mapFail=1;toast(tr('nodata'),1.8)}})
 }
