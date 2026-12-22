@@ -224,7 +224,7 @@ button,input{font:inherit}
 #cd{position:absolute;inset:0;display:grid;place-items:center;font-family:Bungee,sans-serif;font-size:clamp(80px,20vw,180px);color:var(--y);text-shadow:0 6px 0 #000a;pointer-events:none}
 #toast{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:Bungee,sans-serif;font-size:clamp(22px,5vw,38px);text-align:center;color:#fff;text-shadow:0 3px 0 #000,0 0 18px #000;pointer-events:none;opacity:0;transition:opacity .2s;width:90%}
 #toast.on{opacity:1}
-#rain{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:repeating-linear-gradient(105deg,#cfe6ff00 0 14px,#cfe6ff55 14px 15px);background-size:60px 60px;animation:rn .35s linear infinite}
+#rain{display:none}
 #rain.on{opacity:1}
 @keyframes rn{to{background-position:-16px 60px}}
 #pad{position:absolute;left:0;right:0;bottom:0;padding:0 12px max(14px,env(safe-area-inset-bottom));display:none;justify-content:space-between;align-items:flex-end;pointer-events:none}
@@ -540,11 +540,39 @@ $('#bDemo').onclick=()=>{CUR=null;RETO=false;ED.wps=[[43.3685,-8.4085],[43.3670,
 /* ---------- pista ---------- */
 function merc(lat,lon){const n=256*2**19,s=Math.sin(lat*Math.PI/180);return[(lon+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
 let T=null;
+/* limpa o trazado: quita espolóns (ir e volver pola mesma rúa), bucliños e picos; despois simplifica */
+function cleanPath(p,closed){
+  if(p.length<3)return p;
+  /* 1) densificar cada 2 m */
+  let D=[];const src=closed?p.concat([p[0]]):p;D.push(src[0]);
+  for(let i=1;i<src.length;i++){const a=src[i-1],b=src[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),k=Math.max(1,Math.round(d/2));for(let j=1;j<=k;j++)D.push([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k])}
+  if(closed)D.pop();
+  /* 2) cortar bucles curtos: dous puntos moi preto con moito camiño entre eles */
+  for(let pass=0;pass<40;pass++){const n=D.length;let cut=false;
+    for(let i=0;i<n&&!cut;i++){const kmax=Math.min(140,closed?n-8:n-1-i);
+      for(let k=6;k<=kmax;k++){const j=(i+k)%n,d=Math.hypot(D[j][0]-D[i][0],D[j][1]-D[i][1]);
+        if(d<9&&k*2>d*3+10){/* afinar: o par máis próximo arredor (a base do espolón ou o punto de cruce) */
+          let bi=i,bk=k,bd=d;for(let i2=i;i2<=Math.min(i+12,closed?i+12:n-1);i2++)for(let k2=Math.max(6,k-14);k2<=Math.min(kmax+14,closed?n-8:n-1-i2);k2++){
+            const a2=D[i2%n],b2=D[(i2+k2)%n],d2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]);if(d2<bd&&k2*2>d2*3+10){bd=d2;bi=i2%n;bk=k2}}
+          const bj=(bi+bk)%n,m=[(D[bi][0]+D[bj][0])/2,(D[bi][1]+D[bj][1])/2];
+          if(bi+bk<n){D.splice(bi,bk+1,m)}else{D=D.slice(bj+1,bi);D.push(m)}cut=true;break}}}
+    if(!cut||D.length<12)break}
+  /* 3) Douglas-Peucker (1,2 m) para recuperar vértices limpos */
+  const dp=(P)=>{const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;const st=[[0,P.length-1]];
+    while(st.length){const [a,b]=st.pop();let md=0,mi=-1;for(let i=a+1;i<b;i++){const d=segD(P[i][0],P[i][1],P[a][0],P[a][1],P[b][0],P[b][1])[0];if(d>md){md=d;mi=i}}
+      if(md>1.2){keep[mi]=1;st.push([a,mi],[mi,b])}}return P.filter((q,i)=>keep[i])};
+  D=closed?dp(D.concat([D[0]])).slice(0,-1):dp(D);
+  /* 4) picos: vértices que dan a volta case completa en pouco espazo */
+  for(let pass=0;pass<3;pass++){const n=D.length,o=[];for(let i=0;i<n;i++){if(!closed&&(i===0||i===n-1)){o.push(D[i]);continue}
+    const a=D[(i-1+n)%n],b=D[i],c2=D[(i+1)%n],ang=Math.abs(Math.atan2((b[0]-a[0])*(c2[1]-b[1])-(b[1]-a[1])*(c2[0]-b[0]),(b[0]-a[0])*(c2[0]-b[0])+(b[1]-a[1])*(c2[1]-b[1])));
+    if(ang>2.4&&n>4)continue;o.push(b)}D=o}
+  return D}
 function buildTrack(ll,closed){
   const lat0=ll[0][0],mpp=156543.03392*Math.cos(lat0*Math.PI/180)/2**19,o=merc(ll[0][0],ll[0][1]);
   let p=ll.map(q=>{const m=merc(q[0],q[1]);return[(m[0]-o[0])*mpp,(m[1]-o[1])*mpp]});
   p=p.filter((q,i)=>i===0||Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1])>.5);
   if(closed&&p.length>2&&Math.hypot(p[0][0]-p[p.length-1][0],p[0][1]-p[p.length-1][1])<4)p.pop();
+  p=cleanPath(p,closed);
   for(let it=0;it<3;it++){const q=[],n=p.length,lim=closed?n:n-1;if(!closed)q.push(p[0]);
     for(let i=0;i<lim;i++){const a=p[i],b=p[(i+1)%n];q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}
     if(!closed)q.push(p[n-1]);p=q}
@@ -1132,11 +1160,23 @@ function render(){
   for(const k of karts)if(up(k))dk(k);
   drawOver(c,vx0,vy0,vx1,vy1);
   for(const f of G.fx){c.strokeStyle=`rgba(255,255,255,${1-f.t/.6})`;c.lineWidth=.6;c.beginPath();c.arc(f.x,f.y,2+f.t*32,0,7);c.stroke()}
+  /* chuvia: salpicaduras no chan */
+  G.rainA=Math.max(0,Math.min(1,(G.rainA||0)+(player.slip>0?1:-1)/24));const RA=G.rainA,rt=performance.now()/1000;
+  if(RA>0){const cell=7,gx0=Math.floor(vx0/cell),gx1=Math.ceil(vx1/cell),gy0=Math.floor(vy0/cell),gy1=Math.ceil(vy1/cell);c.lineWidth=.12;
+    for(let a=gx0;a<=gx1;a++)for(let b=gy0;b<=gy1;b++){const h=Math.sin(a*127.1+b*311.7)*43758.5453,f=h-Math.floor(h);if(f>.55)continue;
+      const ph=((rt*1.6+f*9)%1),x=a*cell+f*cell,y=b*cell+((f*7.3)%1)*cell;c.strokeStyle=`rgba(225,240,255,${(1-ph)*.75*RA})`;c.beginPath();c.ellipse(x,y,.15+ph*1.1,.1+ph*.75,0,0,7);c.stroke()}}
   /* nomes */
   c.setTransform(dpr,0,0,dpr,0,0);c.font='600 12px Rubik,sans-serif';c.textAlign='center';
   for(const k of karts){const sx=(W/2+(k.x-cxm)*sc)/dpr,sy=(H/2+(k.y-cym)*sc)/dpr-sc*2.8/dpr;
     if(k.isP){c.fillStyle='#ffd23f';c.beginPath();c.moveTo(sx-6,sy-8);c.lineTo(sx+6,sy-8);c.lineTo(sx,sy);c.fill()}
     else{const w=c.measureText(k.name).width+10;c.fillStyle='#000a';rr(c,sx-w/2,sy-18,w,17,6);c.fill();c.fillStyle='#fff';c.fillText(k.name,sx,sy-5)}}
+  /* chuvia: veo e pingas que caen (pantalla) */
+  if(RA>0){c.setTransform(1,0,0,1,0,0);c.fillStyle=`rgba(25,45,80,${.24*RA})`;c.fillRect(0,0,W,H);
+    const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(10,20,40,0)');g.addColorStop(1,`rgba(10,20,40,${.35*RA})`);c.fillStyle=g;c.fillRect(0,0,W,H);
+    c.lineCap='round';const n=Math.round(170*RA),pv=sp*sc*.02;
+    for(let i=0;i<n;i++){const h1=Math.sin(i*12.9898)*43758.5453%1,h2=Math.sin(i*78.233)*12345.678%1,f1=Math.abs(h1),f2=Math.abs(h2),z=.45+f2*.9;
+      const spd=(1000+f1*700)*z*dpr,len=(14+f2*26)*z*dpr,y=((f1*H*3+rt*spd)%(H+len*2))-len,x=((f2*W*7+rt*120*dpr*z+i*37)%(W+60))-30,dx=len*.16+pv;
+      c.strokeStyle=`rgba(205,225,255,${(.18+.42*f2)*RA})`;c.lineWidth=(.8+z*1.1)*dpr;c.beginPath();c.moveTo(x,y);c.lineTo(x-dx,y-len);c.stroke()}}
   drawMM();
   function line(i){const a=T.A[i];c.save();c.translate(T.X[i],T.Y[i]);c.rotate(a);for(let r=0;r<2;r++)for(let q=0;q<10;q++){c.fillStyle=(r+q)%2?'#111':'#fff';c.fillRect(-1+r,-HW+q*HW/5,1,HW/5)}c.restore()}
 }
